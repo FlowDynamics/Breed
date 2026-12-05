@@ -14,6 +14,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.reeware.android.breed.engine.*
 import com.reeware.android.breed.render.AssetSpriteBank
+import com.reeware.android.breed.render.UiFonts
 
 /**
  * Zeigt alle festen Art-Mutations-Bäume (5 Basis-Arten + 2 optionale Shop-Elite-Arten;
@@ -55,8 +56,9 @@ object MutationsDialog {
                     "MUTAGENS AVAILABLE: ${progress.mutagens}"
                 )
                 setTextColor(UiTheme.ACCENT_ALIEN)
-                textSize = 16f
-                typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                textSize = 14.5f
+                typeface = UiFonts.displayBold
+                letterSpacing = 0.03f
                 setPadding(4, 0, 4, 10)
             })
 
@@ -67,6 +69,7 @@ object MutationsDialog {
                 )
                 setTextColor(UiTheme.TEXT_MUTED)
                 textSize = 12f
+                typeface = UiFonts.body
                 setPadding(4, 0, 4, 16)
             })
 
@@ -120,17 +123,19 @@ object MutationsDialog {
                     val lockSuffix = if (speciesUnlocked) "" else GameLocale.tr(" [SHOP 🔒]", " [SHOP 🔒]")
                     text = "${species.displayName.uppercase()} · ${species.roleTag}$lockSuffix"
                     setTextColor(accent)
-                    textSize = 14f
-                    typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                    textSize = 12.5f
+                    typeface = UiFonts.displayBold
+                    letterSpacing = 0.02f
                 })
                 titleCol.addView(TextView(context).apply {
-                    val ventTxt = if (species.canUseVent) GameLocale.tr(" · Vent-fähig", " · Vent-capable") else ""
+                    val ventTxt = if (species.canUseVent) GameLocale.tr(" · Schacht-fähig", " · Vent-capable") else ""
                     text = GameLocale.tr(
-                        "Basis: HP ${species.baseHp} · ANG ${species.baseAttack} · RÜS ${species.baseArmor} · RW ${species.attackRange}$ventTxt",
-                        "Base: HP ${species.baseHp} · ATK ${species.baseAttack} · ARM ${species.baseArmor} · RNG ${species.attackRange}$ventTxt"
+                        "Basis: Leben ${species.baseHp} · Angriff ${species.baseAttack} · Rüstung ${species.baseArmor} · Reichweite ${species.attackRange}$ventTxt",
+                        "Base: Health ${species.baseHp} · Attack ${species.baseAttack} · Armor ${species.baseArmor} · Range ${species.attackRange}$ventTxt"
                     )
                     setTextColor(UiTheme.TEXT_PRIMARY)
                     textSize = 11f
+                    typeface = UiFonts.hudSemiBold
                     setPadding(0, 4, 0, 0)
                 })
                 headerRow.addView(titleCol)
@@ -140,7 +145,8 @@ object MutationsDialog {
                     card.addView(Button(context).apply {
                         text = GameLocale.tr("Im Shop freischalten →", "Unlock in Shop →")
                         textSize = 11.5f
-                        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                        typeface = UiFonts.hudBold
+                        isAllCaps = false
                         setTextColor(UiTheme.ACCENT_AMBER)
                         background = UiTheme.panelDrawable(UiTheme.BG_PANEL, UiTheme.ACCENT_AMBER, 2, 10f)
                         setOnClickListener {
@@ -159,8 +165,8 @@ object MutationsDialog {
                         context = context,
                         title = GameLocale.tr("Alpha-Form (${species.displayName})", "Alpha Stage (${species.displayName})"),
                         desc = GameLocale.tr(
-                            "Schaltet die Elite-Alpha-Stufe frei (+3 HP, +2 Angriff, +1 Kosten).",
-                            "Unlocks the elite Alpha stage (+3 HP, +2 Attack, +1 cost)."
+                            "Schaltet die Elite-Alpha-Stufe frei (+3 Leben, +2 Angriff, +1 Kosten).",
+                            "Unlocks the elite Alpha stage (+3 Health, +2 Attack, +1 cost)."
                         ),
                         unlocked = alphaUnlocked,
                         cost = ALPHA_COST,
@@ -208,6 +214,7 @@ object MutationsDialog {
             .setPositiveButton(GameLocale.tr("Schließen", "Close"), null)
             .create()
         dialog.show()
+        UiFonts.styleDialog(dialog)
     }
 
     private fun buildUnlockRow(
@@ -245,22 +252,24 @@ object MutationsDialog {
             text = title
             setTextColor(if (unlocked) UiTheme.ACCENT_ALIEN else Color.WHITE)
             textSize = 13f
-            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            typeface = UiFonts.hudBold
         })
         info.addView(TextView(context).apply {
             text = desc
             setTextColor(UiTheme.TEXT_MUTED)
-            textSize = 11f
+            textSize = 11.2f
+            typeface = UiFonts.body
         })
         row.addView(info)
 
         val btn = Button(context).apply {
-            text = if (unlocked) GameLocale.tr("AKTIV ✓", "ACTIVE ✓") else "$cost Mut"
+            text = if (unlocked) GameLocale.tr("AKTIV ✓", "ACTIVE ✓") else "$cost ${GameLocale.tr("Mutagene", "Mutagens")}"
             isEnabled = !unlocked && canAfford
-            textSize = 11f
-            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            isAllCaps = false
+            textSize = 10.2f
+            typeface = UiFonts.hudBold
             setTextColor(if (unlocked) Color.parseColor("#07150C") else Color.WHITE)
-            setPadding(18, 10, 18, 10)
+            setPadding(14, 10, 14, 10)
             background = GradientDrawable().apply {
                 cornerRadius = 10f
                 when {

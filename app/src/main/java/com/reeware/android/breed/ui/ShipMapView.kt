@@ -2,12 +2,16 @@ package com.reeware.android.breed.ui
 
 import android.content.Context
 import android.graphics.*
+import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import com.reeware.android.breed.engine.*
+import com.reeware.android.breed.render.AssetSpriteBank
 import com.reeware.android.breed.render.PlanetBackdrop
+import com.reeware.android.breed.render.UiFonts
 import kotlin.math.hypot
+import kotlin.math.sin
 
 /**
  * Portrait tactical spaceship map showing conquered, available, locked, and lost rooms
@@ -28,7 +32,7 @@ class ShipMapView @JvmOverloads constructor(
     private val starPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
     private val hullPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.argb(175, 16, 22, 30)
+        color = Color.argb(148, 11, 16, 24)
     }
     private val hullBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -41,18 +45,37 @@ class ShipMapView @JvmOverloads constructor(
     }
     private val nodeFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val nodeStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private var isAttached = false
+
+    init {
+        UiFonts.init(context)
+        AssetSpriteBank.init(context)
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        isAttached = true
+        postInvalidateOnAnimation()
+    }
+
+    override fun onDetachedFromWindow() {
+        isAttached = false
+        super.onDetachedFromWindow()
+    }
+
     private val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
-        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        typeface = UiFonts.hudBold
         textAlign = Paint.Align.CENTER
     }
     private val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+        typeface = UiFonts.hudSemiBold
         textAlign = Paint.Align.CENTER
     }
     private val shipHeaderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#88D4FF")
-        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        typeface = UiFonts.displayBold
+        letterSpacing = 0.05f
         textAlign = Paint.Align.LEFT
     }
     private val hullRect = RectF()
@@ -79,29 +102,34 @@ class ShipMapView @JvmOverloads constructor(
         bgPaint.color = Color.parseColor("#05080D")
         canvas.drawRect(0f, 0f, w, h, bgPaint)
 
-        for (i in 0 until 45) {
+        val timeSec = SystemClock.uptimeMillis() / 1000f
+
+        for (i in 0 until 55) {
             val sx = ((i * 197 + 41) % 1000) / 1000f * w
             val sy = ((i * 313 + 73) % 1000) / 1000f * h
-            starPaint.alpha = 90 + (i * 29) % 150
+            val tw = 0.65f + 0.35f * sin(timeSec * (1.1f + (i % 4) * 0.35f) + i)
+            starPaint.alpha = ((90 + (i * 29) % 155) * tw).toInt().coerceIn(35, 250)
             canvas.drawCircle(sx, sy, if (i % 5 == 0) 2.2f else 1.3f, starPaint)
         }
 
-        // 2. Orbiting planets behind both ships
+        // 2. Langsam rotierende, schaurig-turbulente 3D-Ringplaneten hinter beiden Schiffen
         PlanetBackdrop.drawPlanetDisc(
             canvas = canvas,
-            cx = w * 0.86f,
+            cx = w * 0.78f,
             cy = h * 0.16f,
-            radius = w * 0.28f,
+            radius = w * 0.25f,
             theme = PlanetTheme.KRYON_ICE,
-            isNight = false
+            isNight = false,
+            timeSec = timeSec
         )
         PlanetBackdrop.drawPlanetDisc(
             canvas = canvas,
-            cx = w * 0.14f,
-            cy = h * 0.72f,
-            radius = w * 0.34f,
+            cx = w * 0.24f,
+            cy = h * 0.68f,
+            radius = w * 0.31f,
             theme = PlanetTheme.ACHERON_ASH,
-            isNight = true
+            isNight = false,
+            timeSec = timeSec
         )
 
         // 3. Biomechanical ship hull silhouettes around the two sectors
@@ -175,7 +203,7 @@ class ShipMapView @JvmOverloads constructor(
             }
             val statusShort = when (status) {
                 RoomStatus.CONQUERED -> if (upgrade != RoomUpgrade.NONE) upgrade.displayName else GameLocale.tr("Erobert", "Owned")
-                RoomStatus.AVAILABLE -> "+${node.mutagensReward} Mut"
+                RoomStatus.AVAILABLE -> "+${node.mutagensReward} ${GameLocale.tr("Mutagene", "Mutagens")}"
                 RoomStatus.LOST -> GameLocale.tr("VERLOREN!", "LOST!")
                 RoomStatus.LOCKED -> GameLocale.tr("Gesperrt", "Locked")
             }
@@ -217,6 +245,10 @@ class ShipMapView @JvmOverloads constructor(
 
             subPaint.color = ringCol
             canvas.drawText(statusShort, cx, cy + padRadius + titlePaint.textSize * 1.95f, subPaint)
+        }
+
+        if (isAttached && visibility == VISIBLE) {
+            postInvalidateOnAnimation()
         }
     }
 

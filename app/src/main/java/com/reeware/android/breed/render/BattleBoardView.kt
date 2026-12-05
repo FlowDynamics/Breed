@@ -70,7 +70,7 @@ class BattleBoardView @JvmOverloads constructor(
     }
     private val badgeText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
-        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        typeface = UiFonts.hudBold
         textAlign = Paint.Align.CENTER
     }
     private val effectPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -94,7 +94,9 @@ class BattleBoardView @JvmOverloads constructor(
     var onCellTap: ((GridPos) -> Unit)? = null
 
     init {
+        UiFonts.init(context)
         AssetSpriteBank.init(context)
+        badgeText.typeface = UiFonts.hudBold
         for (i in 0 until dustCount) {
             dustX[i] = ((i * 73 + 17) % 100) / 100f
             dustY[i] = ((i * 41 + 31) % 100) / 100f
@@ -294,7 +296,8 @@ class BattleBoardView @JvmOverloads constructor(
                 planetTheme = lvl.planetTheme,
                 isNight = isNight,
                 pulsePhase = pulsePhase,
-                highlightDeployable = isFreeStart
+                highlightDeployable = isFreeStart,
+                wallMask = computeWallMask(cell.pos.x, cell.pos.y)
             )
         }
 
@@ -465,6 +468,24 @@ class BattleBoardView @JvmOverloads constructor(
         if (isAttached && visibility == VISIBLE) {
             postInvalidateOnAnimation()
         }
+    }
+
+    private fun isHullAt(x: Int, y: Int): Boolean {
+        val t = cellLookup[GridPos(x, y)]?.type ?: return false
+        return t == TileType.WALL || t == TileType.WINDOW
+    }
+
+    private fun computeWallMask(x: Int, y: Int): Int {
+        var m = 0
+        if (isHullAt(x, y - 1)) m = m or BiomechTheme.MASK_N
+        if (isHullAt(x + 1, y)) m = m or BiomechTheme.MASK_E
+        if (isHullAt(x, y + 1)) m = m or BiomechTheme.MASK_S
+        if (isHullAt(x - 1, y)) m = m or BiomechTheme.MASK_W
+        if (isHullAt(x + 1, y - 1)) m = m or BiomechTheme.MASK_NE
+        if (isHullAt(x + 1, y + 1)) m = m or BiomechTheme.MASK_SE
+        if (isHullAt(x - 1, y + 1)) m = m or BiomechTheme.MASK_SW
+        if (isHullAt(x - 1, y - 1)) m = m or BiomechTheme.MASK_NW
+        return m
     }
 
     private fun hasPlacementAt(pos: GridPos): Boolean {

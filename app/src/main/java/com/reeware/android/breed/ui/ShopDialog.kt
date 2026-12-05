@@ -18,6 +18,7 @@ import com.reeware.android.breed.audio.AlienSoundEngine
 import com.reeware.android.breed.billing.BillingManager
 import com.reeware.android.breed.engine.*
 import com.reeware.android.breed.render.AssetSpriteBank
+import com.reeware.android.breed.render.UiFonts
 
 /**
  * Zweisprachiger In-App-Shop für BREED:
@@ -61,6 +62,7 @@ object ShopDialog {
                 )
                 setTextColor(UiTheme.TEXT_MUTED)
                 textSize = 12f
+                typeface = UiFonts.body
                 setPadding(4, 0, 4, 12)
             })
 
@@ -72,7 +74,7 @@ object ShopDialog {
                     )
                     setTextColor(UiTheme.ACCENT_AMBER)
                     textSize = 11f
-                    typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                    typeface = UiFonts.hudBold
                     setPadding(4, 0, 4, 12)
                 })
             }
@@ -83,8 +85,9 @@ object ShopDialog {
                 container.addView(TextView(activity).apply {
                     text = GameLocale.tr("DEIN BIO-WAFFEN-ARSENAL", "YOUR BIO-WEAPON ARSENAL")
                     setTextColor(UiTheme.ACCENT_ALIEN)
-                    textSize = 12.5f
-                    typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                    textSize = 12f
+                    typeface = UiFonts.displayBold
+                    letterSpacing = 0.03f
                     setPadding(4, 4, 4, 8)
                 })
                 for (w in unlockedWeapons) {
@@ -110,19 +113,21 @@ object ShopDialog {
                         text = w.title
                         setTextColor(Color.WHITE)
                         textSize = 13f
-                        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                        typeface = UiFonts.hudBold
                     })
                     info.addView(TextView(activity).apply {
                         text = w.bonusHint
                         setTextColor(UiTheme.TEXT_MUTED)
-                        textSize = 11f
+                        textSize = 11.2f
+                        typeface = UiFonts.body
                     })
                     row.addView(info)
 
                     val toggleBtn = Button(activity).apply {
                         text = if (isOn) GameLocale.tr("AKTIV ✓", "ACTIVE ✓") else GameLocale.tr("AUSRÜSTEN", "EQUIP")
                         textSize = 11f
-                        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                        isAllCaps = false
+                        typeface = UiFonts.hudBold
                         setTextColor(if (isOn) Color.parseColor("#06140B") else Color.WHITE)
                         setPadding(16, 8, 16, 8)
                         background = GradientDrawable().apply {
@@ -207,13 +212,15 @@ object ShopDialog {
                 info.addView(TextView(activity).apply {
                     text = product.title
                     setTextColor(if (isOwned) UiTheme.ACCENT_ALIEN else accent)
-                    textSize = 13.5f
-                    typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                    textSize = 12.5f
+                    typeface = UiFonts.displayBold
+                    letterSpacing = 0.02f
                 })
                 info.addView(TextView(activity).apply {
                     text = product.description
                     setTextColor(UiTheme.TEXT_PRIMARY)
                     textSize = 11.5f
+                    typeface = UiFonts.body
                     setPadding(0, 4, 8, 0)
                 })
                 card.addView(info)
@@ -225,8 +232,9 @@ object ShopDialog {
                         billingManager.formattedPrice(product)
                     }
                     isEnabled = !isOwned
+                    isAllCaps = false
                     textSize = 11.5f
-                    typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                    typeface = UiFonts.hudBold
                     setTextColor(if (isOwned) Color.parseColor("#06140B") else Color.WHITE)
                     setPadding(18, 10, 18, 10)
                     background = GradientDrawable().apply {
@@ -268,5 +276,6 @@ object ShopDialog {
             .setPositiveButton(GameLocale.tr("Schließen", "Close"), null)
             .create()
         dialog.show()
+        UiFonts.styleDialog(dialog)
     }
 }

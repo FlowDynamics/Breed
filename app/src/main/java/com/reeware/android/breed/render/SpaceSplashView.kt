@@ -34,17 +34,17 @@ class SpaceSplashView @JvmOverloads constructor(
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
+        typeface = UiFonts.displayBlack
         textAlign = Paint.Align.CENTER
-        letterSpacing = 0.38f
+        letterSpacing = 0.34f
     }
     private val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        typeface = UiFonts.displayBold
         textAlign = Paint.Align.CENTER
-        letterSpacing = 0.24f
+        letterSpacing = 0.22f
     }
     private val promptPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+        typeface = UiFonts.hudSemiBold
         textAlign = Paint.Align.CENTER
         letterSpacing = 0.16f
     }
@@ -53,6 +53,10 @@ class SpaceSplashView @JvmOverloads constructor(
     private val ringRect = RectF()
     private val stormRect = RectF()
     private val bandRect = RectF()
+    private val planetDstRect = RectF()
+    private val moonDstRect = RectF()
+    private val srcRect = Rect()
+    private val planetBmpPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val boltPath = Path()
 
     // Vorgecachte Shader (in onSizeChanged erzeugt)
@@ -96,6 +100,11 @@ class SpaceSplashView @JvmOverloads constructor(
     )
 
     init {
+        UiFonts.init(context)
+        AssetSpriteBank.init(context)
+        titlePaint.typeface = UiFonts.displayBlack
+        subPaint.typeface = UiFonts.displayBold
+        promptPaint.typeface = UiFonts.hudSemiBold
         var s = 0x13579BDF
         for (i in 0 until starCount) {
             s = s * 1103515245 + 12345
@@ -283,7 +292,7 @@ class SpaceSplashView @JvmOverloads constructor(
         }
         fillPaint.alpha = 255
 
-        // 3. Monumentaler Gasriese (Jupiter-Sturmbänder + Saturn-Ringe) mit leichtem Zoom-In
+        // 3. Monumentaler, schaurig-turbulenter 3D-Saturn-Gasriese (Meshy 4K PBR + Blender 4.4 Animations-Loop)
         val camScale = 1f + (elapsedSec * 0.014f).coerceAtMost(0.08f)
         val shakeX = if (flashPeak > 0.35f) sin(elapsedSec * 95f) * flashPeak * 7f else 0f
         val shakeY = if (flashPeak > 0.35f) cos(elapsedSec * 82f) * flashPeak * 4f else 0f
@@ -292,28 +301,67 @@ class SpaceSplashView @JvmOverloads constructor(
         canvas.translate(shakeX, shakeY)
         canvas.scale(camScale, camScale, planetCx, planetCy)
 
-        // Hinterer Ringbogen (hinter dem Planeten)
-        drawSaturnRings(canvas, frontHalf = false, flashBoost = flashPeak)
-
-        // Gasriesen-Körper mit gebogenen Jupiter-Sturmbändern & Sturmauge
-        drawGasGiantBody(canvas, elapsedSec, flashPeak)
-
-        // Vorderer Ringbogen (vor dem Planeten inkl. Planeten-Schattenwurf)
-        drawSaturnRings(canvas, frontHalf = true, flashBoost = flashPeak)
+        val splashPlanetW = w * 1.24f
+        val splashPlanetH = splashPlanetW * 0.75f
+        planetDstRect.set(
+            planetCx - splashPlanetW * 0.5f,
+            planetCy - splashPlanetH * 0.5f,
+            planetCx + splashPlanetW * 0.5f,
+            planetCy + splashPlanetH * 0.5f
+        )
+        val drew3dSaturn = AssetSpriteBank.drawAnimatedPlanet(
+            canvas = canvas,
+            planetKey = "planet_splash_saturn",
+            phase01 = elapsedSec / 26f,
+            dst = planetDstRect,
+            srcWork = srcRect,
+            cols = 4,
+            rows = 4,
+            alpha = 255,
+            paint = planetBmpPaint
+        )
+        if (!drew3dSaturn) {
+            drawSaturnRings(canvas, frontHalf = false, flashBoost = flashPeak)
+            drawGasGiantBody(canvas, elapsedSec, flashPeak)
+            drawSaturnRings(canvas, frontHalf = true, flashBoost = flashPeak)
+        } else if (flashPeak > 0.06f) {
+            // Subtiler atmosphärischer Sturm-Blitz-Schimmer bei Titel-Aufblitzen
+            fillPaint.color = Color.argb((flashPeak * 58f).toInt().coerceIn(0, 75), 115, 255, 195)
+            canvas.drawCircle(planetCx, planetCy, planetR * 0.92f, fillPaint)
+        }
 
         // Ferne Raumschiff-Silhouette (Nostromo-Vibe) mit rotem Blinklicht
         drawDistantDerelictShip(canvas, elapsedSec)
 
         canvas.restore()
 
-        // 4. Düsterer Begleitmond links unten
-        fillPaint.shader = moonShader
-        canvas.drawCircle(moonCx, moonCy, moonR, fillPaint)
-        fillPaint.shader = null
-        // Dezente Mondkrater im beleuchteten Bereich
-        fillPaint.color = Color.argb(50, 12, 16, 24)
-        canvas.drawCircle(moonCx - moonR * 0.32f, moonCy - moonR * 0.18f, moonR * 0.16f, fillPaint)
-        canvas.drawCircle(moonCx - moonR * 0.08f, moonCy - moonR * 0.42f, moonR * 0.11f, fillPaint)
+        // 4. Düsterer, langsam rotierender 3D-Begleitmond (LV-426-Stil, Meshy 4K PBR + Blender 4.4)
+        val moonBox = moonR * 2.55f
+        moonDstRect.set(
+            moonCx - moonBox * 0.5f,
+            moonCy - moonBox * 0.5f,
+            moonCx + moonBox * 0.5f,
+            moonCy + moonBox * 0.5f
+        )
+        val drew3dMoon = AssetSpriteBank.drawAnimatedPlanet(
+            canvas = canvas,
+            planetKey = "planet_moon_eerie",
+            phase01 = elapsedSec / 34f,
+            dst = moonDstRect,
+            srcWork = srcRect,
+            cols = 4,
+            rows = 4,
+            alpha = 248,
+            paint = planetBmpPaint
+        )
+        if (!drew3dMoon) {
+            fillPaint.shader = moonShader
+            canvas.drawCircle(moonCx, moonCy, moonR, fillPaint)
+            fillPaint.shader = null
+            fillPaint.color = Color.argb(50, 12, 16, 24)
+            canvas.drawCircle(moonCx - moonR * 0.32f, moonCy - moonR * 0.18f, moonR * 0.16f, fillPaint)
+            canvas.drawCircle(moonCx - moonR * 0.08f, moonCy - moonR * 0.42f, moonR * 0.11f, fillPaint)
+        }
 
         // 5. Aufblitzender Titel "B R E E D" + elektrische Korona + Lens-Flare
         drawFlashingTitle(canvas, w, h, elapsedSec, flashPeak)

@@ -27,6 +27,7 @@ import com.reeware.android.breed.data.LevelJsonCodec
 import com.reeware.android.breed.data.LocalStorage
 import com.reeware.android.breed.engine.*
 import com.reeware.android.breed.render.BattleBoardView
+import com.reeware.android.breed.render.UiFonts
 
 /**
  * Zweisprachiger Hochformat-Touch-Level-Editor für BREED (DE & EN).
@@ -50,8 +51,8 @@ class LevelEditorActivity : Activity() {
             val humanType: HumanType
         ) : EditorTool(nameDe, nameEn)
 
-        data object RouteBrush : EditorTool("Route+", "Route+")
-        data object RemoveHuman : EditorTool("Gegner✕", "Del Hostile")
+        data object RouteBrush : EditorTool("Route +", "Route +")
+        data object RemoveHuman : EditorTool("Entfernen", "Remove")
     }
 
     private lateinit var storage: LocalStorage
@@ -60,7 +61,7 @@ class LevelEditorActivity : Activity() {
     private var title: String = GameLocale.tr("Eigenes Deck", "Custom Deck")
     private var sectorName: String = GameLocale.tr("Benutzer-Sektor", "User Sector")
     private var hint: String = GameLocale.tr(
-        "Nutze Konsole, Vent und Konter-Einheiten!",
+        "Nutze Konsole, Lüftungsschacht und Konter-Einheiten!",
         "Use Consoles, Vents, and counter units!"
     )
     private var planetTheme: PlanetTheme = PlanetTheme.XENO_NEBULA
@@ -88,6 +89,7 @@ class LevelEditorActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        UiFonts.init(this)
         storage = LocalStorage(this)
         GameLocale.applyPreference(storage.loadLanguageCode())
 
@@ -223,14 +225,15 @@ class LevelEditorActivity : Activity() {
         }
         headerTitle = TextView(this).apply {
             setTextColor(UiTheme.ACCENT_AMBER)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
-            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.2f)
+            typeface = UiFonts.displayBold
+            letterSpacing = 0.02f
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             setOnClickListener { showLevelMetaDialog() }
         }
         row1.addView(headerTitle)
 
-        row1.addView(UiTheme.makeHudButton(this, GameLocale.tr("Daten", "Meta")) { showLevelMetaDialog() }
+        row1.addView(UiTheme.makeHudButton(this, GameLocale.tr("Daten", "Details")) { showLevelMetaDialog() }
             .apply { layoutParams = UiTheme.rowLayoutParams(marginDp = 2, context = this@LevelEditorActivity) })
         row1.addView(UiTheme.makeHudButton(this, GameLocale.tr("Laden", "Load")) { showLoadTemplateDialog() }
             .apply { layoutParams = UiTheme.rowLayoutParams(marginDp = 2, context = this@LevelEditorActivity) })
@@ -246,7 +249,7 @@ class LevelEditorActivity : Activity() {
             lp.topMargin = UiTheme.dp(this@LevelEditorActivity, 4)
             layoutParams = lp
         }
-        dayNightBtn = UiTheme.makeHudButton(this, GameLocale.tr("Zyklus", "Cycle"), textColor = UiTheme.ACCENT_CYAN) {
+        dayNightBtn = UiTheme.makeHudButton(this, GameLocale.tr("Zyklus", "Cycle"), textColor = UiTheme.ACCENT_CYAN, textSizeSp = 9.6f) {
             dayNight = when {
                 !dayNight.startsAtNight && dayNight.switchEveryRounds == 0 -> DayNightConfig(true, 0)
                 dayNight.startsAtNight && dayNight.switchEveryRounds == 0 -> DayNightConfig(false, 3)
@@ -254,28 +257,29 @@ class LevelEditorActivity : Activity() {
                 else -> DayNightConfig(false, 0)
             }
             refreshEditorUi()
-        }.apply { layoutParams = UiTheme.rowLayoutParams(weight = 1.15f, marginDp = 2, context = this@LevelEditorActivity) }
+        }.apply { layoutParams = UiTheme.rowLayoutParams(weight = 1.48f, marginDp = 2, context = this@LevelEditorActivity) }
         row2.addView(dayNightBtn)
 
-        linkBtn = UiTheme.makeHudButton(this, "Link:1", textColor = UiTheme.ACCENT_AMBER) {
+        linkBtn = UiTheme.makeHudButton(this, "Link: 1", textColor = UiTheme.ACCENT_AMBER, textSizeSp = 10.2f) {
             activeLinkId = (activeLinkId + 1) % 4
             refreshEditorUi()
-        }.apply { layoutParams = UiTheme.rowLayoutParams(weight = 0.7f, marginDp = 2, context = this@LevelEditorActivity) }
+        }.apply { layoutParams = UiTheme.rowLayoutParams(weight = 0.65f, marginDp = 2, context = this@LevelEditorActivity) }
         row2.addView(linkBtn)
 
-        row2.addView(UiTheme.makeHudButton(this, GameLocale.tr("Speichern", "Save"), textColor = UiTheme.ACCENT_ALIEN) {
+        row2.addView(UiTheme.makeHudButton(this, GameLocale.tr("Speichern", "Save"), textColor = UiTheme.ACCENT_ALIEN, textSizeSp = 10.2f) {
             saveCurrentLevel()
-        }.apply { layoutParams = UiTheme.rowLayoutParams(weight = 0.9f, marginDp = 2, context = this@LevelEditorActivity) })
+        }.apply { layoutParams = UiTheme.rowLayoutParams(weight = 0.82f, marginDp = 2, context = this@LevelEditorActivity) })
 
         row2.addView(UiTheme.makeHudButton(
             this,
             GameLocale.tr("TESTEN ▶", "TEST ▶"),
             Color.parseColor("#183E28"),
             UiTheme.ACCENT_ALIEN,
-            UiTheme.ACCENT_ALIEN
+            UiTheme.ACCENT_ALIEN,
+            textSizeSp = 10.2f
         ) {
             launchLiveTest()
-        }.apply { layoutParams = UiTheme.rowLayoutParams(weight = 0.95f, marginDp = 2, context = this@LevelEditorActivity) })
+        }.apply { layoutParams = UiTheme.rowLayoutParams(weight = 0.85f, marginDp = 2, context = this@LevelEditorActivity) })
 
         topHud.addView(row2)
         root.addView(topHud)
@@ -288,8 +292,8 @@ class LevelEditorActivity : Activity() {
 
         editorStatus = TextView(this).apply {
             setTextColor(UiTheme.TEXT_PRIMARY)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
-            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.6f)
+            typeface = UiFonts.body
             maxLines = 2
             val pH = UiTheme.dp(this@LevelEditorActivity, 8)
             val pV = UiTheme.dp(this@LevelEditorActivity, 4)
@@ -310,12 +314,12 @@ class LevelEditorActivity : Activity() {
             EditorTool.TileBrush("Wand", "Wall", TileType.WALL),
             EditorTool.TileBrush("Creep", "Creep", TileType.CREEP),
             EditorTool.TileBrush("Start", "Deploy", TileType.FLOOR, deployable = true),
-            EditorTool.TileBrush("Vent", "Vent", TileType.VENT),
+            EditorTool.TileBrush("Schacht", "Vent", TileType.VENT),
             EditorTool.TileBrush("Schott", "Door", TileType.DOOR),
-            EditorTool.TileBrush("Kons.", "Console", TileType.CONSOLE),
-            EditorTool.TileBrush("Säure", "Acid", TileType.ACID_BARREL),
-            EditorTool.TileBrush("Fenst.", "Window", TileType.WINDOW),
-            EditorTool.TileBrush("Ein", "Entry", TileType.ENTRY),
+            EditorTool.TileBrush("Konsole", "Console", TileType.CONSOLE),
+            EditorTool.TileBrush("Säurefass", "Acid Barrel", TileType.ACID_BARREL),
+            EditorTool.TileBrush("Fenster", "Window", TileType.WINDOW),
+            EditorTool.TileBrush("Eingang", "Entry", TileType.ENTRY),
             EditorTool.TileBrush("Ziel", "Exit", TileType.EXIT)
         )
         dock.addView(buildToolScrollRow(terrainTools))
@@ -446,13 +450,13 @@ class LevelEditorActivity : Activity() {
         headerTitle.text = "EDITOR: ${draft.title} (${draft.width}×${draft.height} · ${draft.planetTheme.displayName})"
         dayNightBtn.text = when {
             dayNight.switchEveryRounds > 0 && dayNight.startsAtNight ->
-                GameLocale.tr("☾/☀ alle ${dayNight.switchEveryRounds}R", "☾/☀ /${dayNight.switchEveryRounds}R")
+                GameLocale.tr("☾/☀ alle ${dayNight.switchEveryRounds} Runden", "☾/☀ every ${dayNight.switchEveryRounds} Rounds")
             dayNight.switchEveryRounds > 0 ->
-                GameLocale.tr("☀/☾ alle ${dayNight.switchEveryRounds}R", "☀/☾ /${dayNight.switchEveryRounds}R")
+                GameLocale.tr("☀/☾ alle ${dayNight.switchEveryRounds} Runden", "☀/☾ every ${dayNight.switchEveryRounds} Rounds")
             dayNight.startsAtNight -> GameLocale.tr("☾ Dauer-Nacht", "☾ Always Night")
             else -> GameLocale.tr("☀ Dauer-Tag", "☀ Always Day")
         }
-        linkBtn.text = "Link:$activeLinkId"
+        linkBtn.text = "Link: $activeLinkId"
 
         for ((tool, btn) in toolButtons) {
             val selected = tool == activeTool
@@ -468,13 +472,13 @@ class LevelEditorActivity : Activity() {
         val selHuman = humanSpawns.firstOrNull { it.id == selectedHumanId }
         val humanInfo = if (selHuman != null) {
             GameLocale.tr(
-                " | Aktiv: ${selHuman.type.displayName} (${selHuman.facing.label}, Route ${selHuman.route.size}P)",
-                " | Active: ${selHuman.type.displayName} (${selHuman.facing.label}, Route ${selHuman.route.size}pt)"
+                " | Aktiv: ${selHuman.type.displayName} (${selHuman.facing.displayName}, Route ${selHuman.route.size} Punkte)",
+                " | Active: ${selHuman.type.displayName} (${selHuman.facing.displayName}, Route ${selHuman.route.size} points)"
             )
         } else ""
         editorStatus.text = GameLocale.tr(
-            "Werkzeug: ${activeTool.label} (Link:$activeLinkId) · Bio:$maxBiomass Bef:$maxCommands MaxR:$maxRounds$humanInfo",
-            "Tool: ${activeTool.label} (Link:$activeLinkId) · Bio:$maxBiomass Cmd:$maxCommands MaxR:$maxRounds$humanInfo"
+            "Werkzeug: ${activeTool.label} (Link: $activeLinkId) · Biomasse: $maxBiomass · Befehle: $maxCommands · Runden: $maxRounds$humanInfo",
+            "Tool: ${activeTool.label} (Link: $activeLinkId) · Biomass: $maxBiomass · Commands: $maxCommands · Rounds: $maxRounds$humanInfo"
         )
 
         boardView.setPhase1State(draft, emptyList(), null, highlightDeployable = true)
@@ -536,7 +540,7 @@ class LevelEditorActivity : Activity() {
             layout.addView(TextView(this).apply {
                 text = label
                 textSize = 12f
-                typeface = Typeface.DEFAULT_BOLD
+                typeface = UiFonts.hudBold
             })
             return EditText(this).apply {
                 setText(initial)
@@ -548,14 +552,14 @@ class LevelEditorActivity : Activity() {
         val hintEt = labeledInput(GameLocale.tr("Taktik-Hinweis", "Tactical Hint"), hint)
         val wEt = labeledInput(GameLocale.tr("Breite (5..9)", "Width (5..9)"), width.toString())
         val hEt = labeledInput(GameLocale.tr("Höhe (6..12)", "Height (6..12)"), height.toString())
-        val bioEt = labeledInput(GameLocale.tr("Max Biomasse", "Max Biomass"), maxBiomass.toString())
-        val cmdEt = labeledInput(GameLocale.tr("Max Befehle", "Max Commands"), maxCommands.toString())
-        val rndEt = labeledInput(GameLocale.tr("Max Runden", "Max Rounds"), maxRounds.toString())
+        val bioEt = labeledInput(GameLocale.tr("Maximale Biomasse", "Maximum Biomass"), maxBiomass.toString())
+        val cmdEt = labeledInput(GameLocale.tr("Maximale Befehle", "Maximum Commands"), maxCommands.toString())
+        val rndEt = labeledInput(GameLocale.tr("Maximale Runden", "Maximum Rounds"), maxRounds.toString())
 
         layout.addView(TextView(this).apply {
             text = GameLocale.tr("Planet / Atmosphäre", "Planet / Atmosphere")
             textSize = 12f
-            typeface = Typeface.DEFAULT_BOLD
+            typeface = UiFonts.hudBold
         })
         val planetSpinner = Spinner(this).apply {
             adapter = ArrayAdapter(
@@ -567,7 +571,7 @@ class LevelEditorActivity : Activity() {
             layout.addView(this)
         }
 
-        AlertDialog.Builder(this)
+        val metaDlg = AlertDialog.Builder(this)
             .setTitle(GameLocale.tr("Level-Parameter", "Level Settings"))
             .setView(scroll)
             .setPositiveButton(GameLocale.tr("Übernehmen", "Apply")) { _, _ ->
@@ -586,7 +590,9 @@ class LevelEditorActivity : Activity() {
                 refreshEditorUi()
             }
             .setNegativeButton(GameLocale.tr("Abbrechen", "Cancel"), null)
-            .show()
+            .create()
+        metaDlg.show()
+        UiFonts.styleDialog(metaDlg)
     }
 
     private fun resizeGridPreservingCells(newW: Int, newH: Int) {
@@ -628,7 +634,7 @@ class LevelEditorActivity : Activity() {
             items += b to false
         }
 
-        AlertDialog.Builder(this)
+        val loadDlg = AlertDialog.Builder(this)
             .setTitle(GameLocale.tr("Vorlage oder eigenes Level laden", "Load Template or Custom Level"))
             .setItems(labels.toTypedArray()) { _, which ->
                 if (which == 0) {
@@ -642,7 +648,9 @@ class LevelEditorActivity : Activity() {
                 refreshEditorUi()
             }
             .setNegativeButton(GameLocale.tr("Abbrechen", "Cancel"), null)
-            .show()
+            .create()
+        loadDlg.show()
+        UiFonts.styleDialog(loadDlg)
     }
 
     private fun showJsonDialog() {

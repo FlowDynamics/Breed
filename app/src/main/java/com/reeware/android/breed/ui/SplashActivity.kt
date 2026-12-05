@@ -6,7 +6,9 @@ import android.os.Bundle
 import com.reeware.android.breed.audio.AlienSoundEngine
 import com.reeware.android.breed.data.LocalStorage
 import com.reeware.android.breed.engine.GameLocale
+import com.reeware.android.breed.render.AssetSpriteBank
 import com.reeware.android.breed.render.SpaceSplashView
+import com.reeware.android.breed.render.UiFonts
 
 /**
  * Cineastischer Startbildschirm im Hochformat mit düsterem Weltraum-Gasriesen (Jupiter/Saturn),
@@ -19,6 +21,8 @@ class SplashActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        UiFonts.init(this)
+        AssetSpriteBank.init(this)
 
         val storage = LocalStorage(this)
         GameLocale.applyPreference(storage.loadLanguageCode())

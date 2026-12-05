@@ -15,6 +15,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.reeware.android.breed.render.UiFonts
 
 /** Shared StarCraft-inspired tactical HUD styling and safe haptic helper for BREED. */
 object UiTheme {
@@ -60,13 +61,16 @@ object UiTheme {
         text = label
         setTextColor(textColor)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, textSizeSp)
-        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        typeface = UiFonts.hudBold
+        letterSpacing = 0.025f
+        isSingleLine = true
+        maxLines = 1
         isAllCaps = false
         minHeight = 0
         minimumHeight = 0
         minWidth = 0
         minimumWidth = 0
-        val padH = dp(context, 7)
+        val padH = dp(context, 6)
         val padV = dp(context, 5)
         setPadding(padH, padV, padH, padV)
         background = panelDrawable(fillColor, strokeColor, dp(context, 1), dp(context, 6).toFloat())
@@ -80,9 +84,12 @@ object UiTheme {
     ): TextView = TextView(context).apply {
         setTextColor(textColor)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, textSizeSp)
-        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        typeface = UiFonts.hudBold
+        letterSpacing = 0.02f
+        isSingleLine = true
+        maxLines = 1
         gravity = Gravity.CENTER
-        val pH = dp(context, 6)
+        val pH = dp(context, 5)
         val pV = dp(context, 4)
         setPadding(pH, pV, pH, pV)
         background = panelDrawable(BG_CARD, BORDER_STEEL, 2, dp(context, 6).toFloat())

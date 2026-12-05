@@ -13,7 +13,7 @@ class SpritePainter {
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
-        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        typeface = UiFonts.hudBold
         textAlign = Paint.Align.CENTER
     }
     private val path = Path()

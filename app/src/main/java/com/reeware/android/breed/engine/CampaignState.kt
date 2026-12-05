@@ -21,7 +21,7 @@ enum class RoomUpgrade(
     NONE("Unbebaut", "Unbuilt", "Kein Ausbau aktiv", "No upgrade active", 0),
     BROOD_CHAMBER("Brutkammer", "Brood Chamber", "+1 Start-Biomasse im Gefecht", "+1 starting Biomass in battle", 25),
     BIO_EXTRACTOR("Biomasse-Extraktor", "Bio Extractor", "+10 Mutagene pro Sieg", "+10 Mutagens per victory", 25),
-    GENE_INCUBATOR("Gen-Inkubator", "Gene Incubator", "+1 Max-Befehl in Phase 1", "+1 max command in Phase 1", 30);
+    GENE_INCUBATOR("Gen-Inkubator", "Gene Incubator", "+1 Maximal-Befehl in Phase 1", "+1 maximum command in Phase 1", 30);
 
     val displayName: String get() = GameLocale.tr(displayNameDe, displayNameEn)
     val bonusHint: String get() = GameLocale.tr(bonusHintDe, bonusHintEn)

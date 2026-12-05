@@ -1,0 +1,42 @@
+{
+  "planet_splash_saturn": {
+    "resource": "image-to-3d",
+    "task_id": "01a24837-8453-740b-a499-4126ce6dbbf7",
+    "ref": "ref_planet_splash_saturn.jpg",
+    "status": "SUCCEEDED",
+    "created_at": "2026-12-05T22:58:52",
+    "consumed_credits": 30,
+    "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\planet_splash_saturn\\model.glb",
+    "thumbnail": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\planet_splash_saturn\\thumbnail.png"
+  },
+  "planet_moon_eerie": {
+    "resource": "image-to-3d",
+    "task_id": "01a24837-978c-752e-b847-5c527032902e",
+    "ref": "ref_planet_moon_eerie.jpg",
+    "status": "SUCCEEDED",
+    "created_at": "2026-12-05T22:58:58",
+    "consumed_credits": 30,
+    "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\planet_moon_eerie\\model.glb",
+    "thumbnail": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\planet_moon_eerie\\thumbnail.png"
+  },
+  "planet_acheron_ash": {
+    "resource": "image-to-3d",
+    "task_id": "01a24837-acb3-7523-abab-0208d6678f34",
+    "ref": "ref_planet_acheron_ash.jpg",
+    "status": "SUCCEEDED",
+    "created_at": "2026-12-05T22:59:02",
+    "consumed_credits": 30,
+    "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\planet_acheron_ash\\model.glb",
+    "thumbnail": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\planet_acheron_ash\\thumbnail.png"
+  },
+  "planet_kryon_ice": {
+    "resource": "image-to-3d",
+    "task_id": "01a24837-bda2-7166-872b-463cae27aa9b",
+    "ref": "ref_planet_kryon_ice.jpg",
+    "status": "SUCCEEDED",
+    "created_at": "2026-12-05T22:59:07",
+    "consumed_credits": 30,
+    "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\planet_kryon_ice\\model.glb",
+    "thumbnail": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\planet_kryon_ice\\thumbnail.png"
+  }
+}

@@ -28,15 +28,28 @@ class BiomechTheme {
     val nightTint = Color.argb(132, 2, 8, 22)
     val darkTileTint = Color.argb(176, 2, 4, 10)
 
+    companion object {
+        // Bitmaske für nahtloses 2.5D-Wand-Auto-Tiling (N/E/S/W + Diagonalen)
+        const val MASK_N = 1
+        const val MASK_E = 2
+        const val MASK_S = 4
+        const val MASK_W = 8
+        const val MASK_NE = 16
+        const val MASK_SE = 32
+        const val MASK_SW = 64
+        const val MASK_NW = 128
+    }
+
     val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
-        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        typeface = UiFonts.hudBold
         textAlign = Paint.Align.CENTER
     }
 
     private val workRect = RectF()
+    private val subRect = RectF()
     private val workPath = Path()
     private val srcRect = Rect()
 
@@ -47,67 +60,39 @@ class BiomechTheme {
         planetTheme: PlanetTheme,
         isNight: Boolean,
         pulsePhase: Float,
-        highlightDeployable: Boolean
+        highlightDeployable: Boolean,
+        wallMask: Int = 0
     ) {
+        textPaint.typeface = UiFonts.hudBold
         val cx = rect.centerX()
         val cy = rect.centerY()
         val w = rect.width()
         val h = rect.height()
 
         when (cell.type) {
-            TileType.WALL -> {
-                if (AssetSpriteBank.drawTile(canvas, "tile_wall", rect, srcRect)) {
-                    strokePaint.color = Color.argb(110, 52, 82, 98)
-                    strokePaint.strokeWidth = 1.2f
-                    canvas.drawRect(rect, strokePaint)
-                } else {
-                    fillPaint.color = hullSteel
-                    canvas.drawRect(rect, fillPaint)
-
-                    // Tiefe organisch-biomechanische Stahlrippen (H.R.-Giger-inspiriert)
-                    strokePaint.color = ribShadow
-                    strokePaint.strokeWidth = w * 0.09f
-                    canvas.drawLine(rect.left + w * 0.14f, rect.top, rect.left + w * 0.14f, rect.bottom, strokePaint)
-                    canvas.drawLine(rect.right - w * 0.14f, rect.top, rect.right - w * 0.14f, rect.bottom, strokePaint)
-
-                    strokePaint.color = ribHighlight
-                    strokePaint.strokeWidth = w * 0.05f
-                    for (i in 1..3) {
-                        val y = rect.top + h * (i / 4f)
-                        workPath.reset()
-                        workPath.moveTo(rect.left + w * 0.08f, y)
-                        workPath.quadTo(cx, y - h * 0.14f, rect.right - w * 0.08f, y)
-                        canvas.drawPath(workPath, strokePaint)
-                    }
-
-                    fillPaint.color = ribShadow
-                    canvas.drawRect(cx - w * 0.09f, rect.top, cx + w * 0.09f, rect.bottom, fillPaint)
-                    strokePaint.color = Color.argb(95, 110, 140, 170)
-                    strokePaint.strokeWidth = 1.4f
-                    canvas.drawLine(cx - w * 0.04f, rect.top + h * 0.1f, cx - w * 0.04f, rect.bottom - h * 0.1f, strokePaint)
-
-                    strokePaint.color = Color.parseColor("#2A3544")
-                    strokePaint.strokeWidth = 1.5f
-                    canvas.drawRect(rect, strokePaint)
-                }
-            }
+            TileType.WALL -> drawSeamless3dWall(canvas, rect, wallMask)
 
             TileType.WINDOW -> {
-                fillPaint.color = hullSteel
-                canvas.drawRect(rect, fillPaint)
-                workRect.set(rect.left + w * 0.09f, rect.top + h * 0.09f, rect.right - w * 0.09f, rect.bottom - h * 0.09f)
+                // Bullauge sitzt räumlich eingelassen in der durchgehenden 2.5D-Außenwand
+                drawSeamless3dWall(canvas, rect, wallMask)
+                val hasS = (wallMask and MASK_S) != 0
+                val bottomPad = if (hasS) h * 0.11f else h * 0.29f
+                workRect.set(rect.left + w * 0.10f, rect.top + h * 0.10f, rect.right - w * 0.10f, rect.bottom - bottomPad)
                 canvas.save()
                 canvas.clipRect(workRect)
-                PlanetBackdrop.drawMiniWindowPlanet(canvas, workRect, planetTheme, isNight, cell.pos)
+                PlanetBackdrop.drawMiniWindowPlanet(canvas, workRect, planetTheme, isNight, cell.pos, pulsePhase)
                 canvas.restore()
 
-                // Verstärkter Beobachtungs-Bullaugenrahmen + kalter Glasreflex
-                strokePaint.color = Color.parseColor("#3E4F63")
-                strokePaint.strokeWidth = w * 0.075f
+                // Tief eingelassener Panzer-Bullaugenrahmen + innerer Schatten + kalter Glasreflex
+                strokePaint.color = Color.argb(185, 2, 5, 10)
+                strokePaint.strokeWidth = w * 0.08f
                 canvas.drawRect(workRect, strokePaint)
-                strokePaint.color = Color.argb(55, 180, 230, 255)
-                strokePaint.strokeWidth = w * 0.035f
-                canvas.drawLine(workRect.left + w * 0.12f, workRect.top + h * 0.28f, workRect.left + w * 0.38f, workRect.top + h * 0.08f, strokePaint)
+                strokePaint.color = Color.parseColor("#54728A")
+                strokePaint.strokeWidth = w * 0.042f
+                canvas.drawRect(workRect, strokePaint)
+                strokePaint.color = Color.argb(65, 185, 235, 255)
+                strokePaint.strokeWidth = w * 0.032f
+                canvas.drawLine(workRect.left + w * 0.10f, workRect.top + workRect.height() * 0.34f, workRect.left + w * 0.36f, workRect.top + workRect.height() * 0.08f, strokePaint)
             }
 
             TileType.FLOOR, TileType.CREEP, TileType.ENTRY, TileType.EXIT, TileType.VENT, TileType.CONSOLE, TileType.ACID_BARREL, TileType.DOOR -> {
@@ -119,12 +104,15 @@ class BiomechTheme {
                     drawAcidPool(canvas, cx, cy, w, pulsePhase)
                 }
 
+                // Weiche räumliche Wand-Schlagschatten & Ambient Occlusion auf dem tiefer liegenden Deckboden
+                drawFloorWallShadows(canvas, rect, wallMask)
+
                 when (cell.type) {
                     TileType.VENT -> drawVent(canvas, rect, cell.linkId, pulsePhase)
                     TileType.CONSOLE -> drawConsole(canvas, rect, cell.linkId, pulsePhase)
                     TileType.ACID_BARREL -> if (cell.barrelIntact) drawBarrel(canvas, rect, pulsePhase)
                     TileType.DOOR -> drawDoor(canvas, rect, cell.doorOpen, cell.linkId)
-                    TileType.ENTRY -> drawAirlockMarker(canvas, rect, GameLocale.tr("EIN", "IN"), Color.parseColor("#FF8C24"))
+                    TileType.ENTRY -> drawAirlockMarker(canvas, rect, GameLocale.tr("START", "ENTRY"), Color.parseColor("#FF8C24"))
                     TileType.EXIT -> drawAirlockMarker(canvas, rect, GameLocale.tr("ZIEL", "EXIT"), Color.parseColor("#FF2E4C"))
                     else -> Unit
                 }
@@ -149,6 +137,173 @@ class BiomechTheme {
             strokePaint.strokeWidth = w * 0.06f
             workRect.set(rect.left + w * 0.06f, rect.top + h * 0.06f, rect.right - w * 0.06f, rect.bottom - h * 0.06f)
             canvas.drawRoundRect(workRect, w * 0.1f, w * 0.1f, strokePaint)
+        }
+    }
+
+    /**
+     * Zeichnet eine nahtlos in Nachbarwände übergehende, räumlich erhabene 2.5D-Alien-Korridorwand:
+     * - Keine Trennlinien zwischen direkt angrenzenden Wandkacheln (leichte 0.8px Überlappung)
+     * - Offene Südkante erhält eine abfallende, schattierte vertikale 3D-Schott-Fassade (`tile_wall_front`)
+     * - Abgeschrägte Licht-/Schatten-Fasen & kaltes Stahl-Rimlight nur an echten Außenkanten zum Raum
+     * - Innere Eck-Fasen an L-/T-Verbindungen für monolithische Raumtiefe von oben
+     */
+    private fun drawSeamless3dWall(canvas: Canvas, rect: RectF, wallMask: Int) {
+        val w = rect.width()
+        val h = rect.height()
+        val hasN = (wallMask and MASK_N) != 0
+        val hasE = (wallMask and MASK_E) != 0
+        val hasS = (wallMask and MASK_S) != 0
+        val hasW = (wallMask and MASK_W) != 0
+
+        // 0.8px Überlappung an verbundenen Kanten verhindert Subpixel-Blitzer zwischen Nachbarwänden
+        val ovL = if (hasW) 0.9f else 0f
+        val ovR = if (hasE) 0.9f else 0f
+        val ovT = if (hasN) 0.9f else 0f
+        val ovB = if (hasS) 0.9f else 0f
+
+        val frontH = if (hasS) 0f else h * 0.25f
+        val capBottom = rect.bottom - frontH + ovB
+
+        // 1. Erhabene Oberseite (nahtlose Meshy H.R.-Giger-Textur)
+        workRect.set(rect.left - ovL, rect.top - ovT, rect.right + ovR, capBottom)
+        val topBmp = AssetSpriteBank.getTile("tile_wall_top") ?: AssetSpriteBank.getTile("tile_wall")
+        if (topBmp != null) {
+            val cropRatio = if (hasS) 1.0f else 0.75f
+            srcRect.set(0, 0, topBmp.width, (topBmp.height * cropRatio).toInt().coerceAtLeast(1))
+            canvas.drawBitmap(topBmp, srcRect, workRect, null)
+        } else {
+            fillPaint.color = hullSteel
+            canvas.drawRect(workRect, fillPaint)
+        }
+
+        // Dezentes plastisches Dach-Gefälle von oben-links (heller) nach unten-rechts
+        fillPaint.color = Color.argb(18, 170, 225, 255)
+        canvas.drawRect(rect.left - ovL, rect.top - ovT, rect.right + ovR, rect.top + h * 0.22f, fillPaint)
+
+        // 2. Seitliche 3D-Abschrägungen (nur an offenen Kanten zum Korridor!)
+        val bevelW = (w * 0.11f).coerceAtLeast(3.5f)
+        val bevelH = (h * 0.10f).coerceAtLeast(3.0f)
+
+        if (!hasN) {
+            // Helle obere Kante fängt kaltes Deckenlicht
+            fillPaint.color = Color.argb(92, 130, 185, 215)
+            canvas.drawRect(rect.left, rect.top, rect.right, rect.top + bevelH, fillPaint)
+            fillPaint.color = Color.argb(200, 170, 224, 248)
+            canvas.drawRect(rect.left, rect.top, rect.right, rect.top + 2.2f, fillPaint)
+        }
+        if (!hasW) {
+            // Linke Seitenfase: leicht beleuchtet (Lichtquelle oben links)
+            fillPaint.color = Color.argb(66, 110, 170, 200)
+            canvas.drawRect(rect.left, rect.top, rect.left + bevelW, capBottom, fillPaint)
+            fillPaint.color = Color.argb(185, 148, 208, 235)
+            canvas.drawRect(rect.left, rect.top, rect.left + 2.2f, capBottom, fillPaint)
+        }
+        if (!hasE) {
+            // Rechte Seitenfase: steil abfallend im Schatten -> starker 3D-Block-Effekt!
+            fillPaint.color = Color.argb(128, 3, 7, 13)
+            canvas.drawRect(rect.right - bevelW, rect.top, rect.right, capBottom, fillPaint)
+            fillPaint.color = Color.argb(215, 2, 4, 9)
+            canvas.drawRect(rect.right - 2.4f, rect.top, rect.right, rect.bottom, fillPaint)
+        }
+
+        // 3. Vertikale 2.5D-Südfassade (fällt sichtbar auf den tiefer liegenden Metallboden ab!)
+        if (!hasS) {
+            subRect.set(rect.left - ovL, capBottom - 0.6f, rect.right + ovR, rect.bottom + 0.5f)
+            if (!AssetSpriteBank.drawTile(canvas, "tile_wall_front", subRect, srcRect)) {
+                fillPaint.color = Color.parseColor("#0B1118")
+                canvas.drawRect(subRect, fillPaint)
+            }
+            // Schatten-Akzente links/rechts an den Ecken der Südfassade
+            if (!hasW) {
+                fillPaint.color = Color.argb(72, 120, 175, 205)
+                canvas.drawRect(rect.left, capBottom, rect.left + 2.4f, rect.bottom, fillPaint)
+            }
+            if (!hasE) {
+                fillPaint.color = Color.argb(165, 2, 5, 10)
+                canvas.drawRect(rect.right - bevelW, capBottom, rect.right, rect.bottom, fillPaint)
+            }
+            // Markante metallische Oberkante (Gesims / Cornice) zwischen Dach & vertikaler Wand
+            fillPaint.color = Color.argb(215, 124, 184, 214)
+            canvas.drawRect(rect.left - ovL, capBottom - 2.6f, rect.right + ovR, capBottom, fillPaint)
+            fillPaint.color = Color.argb(170, 2, 5, 10)
+            canvas.drawRect(rect.left - ovL, capBottom, rect.right + ovR, capBottom + 2.2f, fillPaint)
+            // Harte dunkle Boden-Kontaktfuge unten
+            fillPaint.color = Color.argb(235, 1, 3, 7)
+            canvas.drawRect(rect.left - ovL, rect.bottom - 2.8f, rect.right + ovR, rect.bottom + 0.5f, fillPaint)
+        }
+
+        // 4. Konkave Innenecken (z. B. L-/T-Wandübergänge sauber plastisch abgesetzt)
+        val cSz = bevelW * 0.95f
+        if (hasN && hasW && (wallMask and MASK_NW) == 0) {
+            fillPaint.color = Color.argb(165, 155, 214, 240)
+            canvas.drawRect(rect.left, rect.top, rect.left + cSz * 0.55f, rect.top + cSz * 0.55f, fillPaint)
+        }
+        if (hasN && hasE && (wallMask and MASK_NE) == 0) {
+            fillPaint.color = Color.argb(150, 3, 6, 12)
+            canvas.drawRect(rect.right - cSz, rect.top, rect.right, rect.top + cSz, fillPaint)
+        }
+        if (hasS && hasE && (wallMask and MASK_SE) == 0) {
+            fillPaint.color = Color.argb(180, 2, 5, 10)
+            canvas.drawRect(rect.right - cSz, rect.bottom - cSz, rect.right, rect.bottom, fillPaint)
+        }
+        if (hasS && hasW && (wallMask and MASK_SW) == 0) {
+            fillPaint.color = Color.argb(150, 120, 180, 210)
+            canvas.drawRect(rect.left, rect.bottom - cSz * 0.6f, rect.left + cSz * 0.6f, rect.bottom, fillPaint)
+        }
+    }
+
+    /**
+     * Zeichnet weiche mehrstufige Schlagschatten & Ambient Occlusion (allokationsfrei, ohne Shader!)
+     * von erhabenen Nachbarwänden auf den tiefer liegenden Metallgitter-Deckboden.
+     */
+    private fun drawFloorWallShadows(canvas: Canvas, rect: RectF, wallMask: Int) {
+        if (wallMask == 0) return
+        val w = rect.width()
+        val h = rect.height()
+        val hasN = (wallMask and MASK_N) != 0
+        val hasE = (wallMask and MASK_E) != 0
+        val hasS = (wallMask and MASK_S) != 0
+        val hasW = (wallMask and MASK_W) != 0
+
+        // Starker Schlagschatten unterhalb einer nördlichen Wand (erzeugt sofortige Tiefenwirkung!)
+        if (hasN) {
+            fillPaint.color = Color.argb(155, 1, 3, 7)
+            canvas.drawRect(rect.left, rect.top, rect.right, rect.top + h * 0.08f, fillPaint)
+            fillPaint.color = Color.argb(105, 1, 3, 8)
+            canvas.drawRect(rect.left, rect.top + h * 0.08f, rect.right, rect.top + h * 0.18f, fillPaint)
+            fillPaint.color = Color.argb(54, 1, 4, 9)
+            canvas.drawRect(rect.left, rect.top + h * 0.18f, rect.right, rect.top + h * 0.30f, fillPaint)
+            fillPaint.color = Color.argb(22, 1, 4, 9)
+            canvas.drawRect(rect.left, rect.top + h * 0.30f, rect.right, rect.top + h * 0.40f, fillPaint)
+        }
+        // Gerichteter Schatten rechts von einer westlichen Wand (Licht von oben links)
+        if (hasW) {
+            fillPaint.color = Color.argb(122, 1, 3, 7)
+            canvas.drawRect(rect.left, rect.top, rect.left + w * 0.07f, rect.bottom, fillPaint)
+            fillPaint.color = Color.argb(72, 1, 3, 8)
+            canvas.drawRect(rect.left + w * 0.07f, rect.top, rect.left + w * 0.16f, rect.bottom, fillPaint)
+            fillPaint.color = Color.argb(30, 1, 4, 9)
+            canvas.drawRect(rect.left + w * 0.16f, rect.top, rect.left + w * 0.26f, rect.bottom, fillPaint)
+        }
+        // Dezente Kontakt-AO an südlichen und östlichen Wandfüßen
+        if (hasS) {
+            fillPaint.color = Color.argb(82, 1, 3, 7)
+            canvas.drawRect(rect.left, rect.bottom - h * 0.08f, rect.right, rect.bottom, fillPaint)
+            fillPaint.color = Color.argb(34, 1, 3, 8)
+            canvas.drawRect(rect.left, rect.bottom - h * 0.16f, rect.right, rect.bottom - h * 0.08f, fillPaint)
+        }
+        if (hasE) {
+            fillPaint.color = Color.argb(76, 1, 3, 7)
+            canvas.drawRect(rect.right - w * 0.07f, rect.top, rect.right, rect.bottom, fillPaint)
+            fillPaint.color = Color.argb(28, 1, 3, 8)
+            canvas.drawRect(rect.right - w * 0.14f, rect.top, rect.right - w * 0.07f, rect.bottom, fillPaint)
+        }
+        // Weicher Außenecken-Schatten diagonal von NW
+        if (!hasN && !hasW && (wallMask and MASK_NW) != 0) {
+            fillPaint.color = Color.argb(80, 1, 3, 7)
+            canvas.drawRect(rect.left, rect.top, rect.left + w * 0.14f, rect.top + h * 0.16f, fillPaint)
+            fillPaint.color = Color.argb(32, 1, 4, 9)
+            canvas.drawRect(rect.left, rect.top, rect.left + w * 0.24f, rect.top + h * 0.26f, fillPaint)
         }
     }
 
@@ -329,7 +484,7 @@ class BiomechTheme {
         strokePaint.strokeWidth = w * 0.05f
         canvas.drawRect(workRect, strokePaint)
         textPaint.color = color
-        textPaint.textSize = w * 0.25f
+        textPaint.textSize = if (label.length >= 5) w * 0.20f else w * 0.24f
         canvas.drawText(label, rect.centerX(), rect.centerY() + textPaint.textSize * 0.35f, textPaint)
     }
 }

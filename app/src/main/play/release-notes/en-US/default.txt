@@ -1,4 +1,5 @@
-Major 3D Update v1.1.0:
-• All 7 alien classes, human forces (Space Marines, Pyro Guards, Commanders, Siege Tanks, Auto-Turrets), plus biomechanical Alien-style walls, floors, acid barrels, blast doors & starship backdrop rebuilt as real 3D PBR miniatures
-• Animated walk, attack, gunfire & death cycles: both aliens and soldiers visibly destroy each other
-• Front-facing 3D alien portraits on every activation button, slot, shop & mutation card
+Atmosphere & UI Update v1.1.1:
+• Eerie, turbulent 3D Saturn-like ringed planets & haunted companion moon (4K PBR) slowly rotating at 60 FPS with shifting storm vortices across splash, ship map & room viewports
+• Seamless, spatial 2.5D corridor walls with beveled rims, vertical front bulkheads & soft floor drop shadows
+• Authentic sci-fi space typography (Orbitron & Chakra Petch)
+• Full, unabbreviated UI labels (Mutation, Mutagen, full alien names & stats)

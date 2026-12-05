@@ -23,9 +23,9 @@ enum class AlienSpecies(
     STALKER(
         displayNameDe = "Lauerer",
         displayNameEn = "Stalker",
-        shortNameDe = "Lauer",
-        shortNameEn = "Stalk",
-        roleTagDe = "Vent & Schatten",
+        shortNameDe = "Lauerer",
+        shortNameEn = "Stalker",
+        roleTagDe = "Schacht & Schatten",
         roleTagEn = "Vent & Shadow",
         baseCost = 2,
         baseHp = 4,
@@ -38,8 +38,8 @@ enum class AlienSpecies(
     SPITTER(
         displayNameDe = "Säure-Brut",
         displayNameEn = "Acid Spitter",
-        shortNameDe = "Säure",
-        shortNameEn = "Acid",
+        shortNameDe = "Säure-Brut",
+        shortNameEn = "Acid Spitter",
         roleTagDe = "Anti-Panzer",
         roleTagEn = "Anti-Armor",
         baseCost = 3,
@@ -68,8 +68,8 @@ enum class AlienSpecies(
     WEAVER(
         displayNameDe = "Netz-Brut",
         displayNameEn = "Web Weaver",
-        shortNameDe = "Netz",
-        shortNameEn = "Web",
+        shortNameDe = "Netz-Brut",
+        shortNameEn = "Web Weaver",
         roleTagDe = "Fessel & Schwarm",
         roleTagEn = "Root & Swarm",
         baseCost = 3,
@@ -83,8 +83,8 @@ enum class AlienSpecies(
     PSION(
         displayNameDe = "Schwarm-Psyche",
         displayNameEn = "Hive Psion",
-        shortNameDe = "Psyche",
-        shortNameEn = "Psion",
+        shortNameDe = "Schwarm-Psyche",
+        shortNameEn = "Hive Psion",
         roleTagDe = "Aura & Panik",
         roleTagEn = "Aura & Panic",
         baseCost = 4,
@@ -98,8 +98,8 @@ enum class AlienSpecies(
     REAPER(
         displayNameDe = "Klingen-Bestie",
         displayNameEn = "Blade Reaper",
-        shortNameDe = "Klinge",
-        shortNameEn = "Reap",
+        shortNameDe = "Klingen-Bestie",
+        shortNameEn = "Blade Reaper",
         roleTagDe = "Panzerbrecher ★",
         roleTagEn = "Armor Pierce ★",
         baseCost = 3,
@@ -114,8 +114,8 @@ enum class AlienSpecies(
     BOMBER(
         displayNameDe = "Sporen-Bomber",
         displayNameEn = "Spore Bomber",
-        shortNameDe = "Bomber",
-        shortNameEn = "Bomb",
+        shortNameDe = "Sporen-Bomber",
+        shortNameEn = "Spore Bomber",
         roleTagDe = "3×3 Detonation ★",
         roleTagEn = "3×3 Acid Blast ★",
         baseCost = 4,
@@ -172,9 +172,9 @@ enum class MutationNode(
     ),
     STALKER_LEAP(
         AlienSpecies.STALKER,
-        "Vent-Reflex",
+        "Schacht-Reflex",
         "Vent Reflex",
-        "+1 Zusatz-Schaden direkt nach einem Vent-Sprung.",
+        "+1 Zusatz-Schaden direkt nach einem Schacht-Sprung.",
         "+1 bonus damage right after a Vent jump.",
         25
     ),
@@ -198,8 +198,8 @@ enum class MutationNode(
         AlienSpecies.BRUTE,
         "Knochen-Carapax",
         "Bone Carapace",
-        "+3 HP und +1 Rüstung gegen Geschütz- & Pyro-Feuer.",
-        "+3 HP and +1 armor against Turret & Pyro fire.",
+        "+3 Leben und +1 Rüstung gegen Geschütz- & Pyro-Feuer.",
+        "+3 Health and +1 armor against Turret & Pyro fire.",
         25
     ),
     BRUTE_SLAM(
@@ -254,8 +254,8 @@ enum class MutationNode(
         AlienSpecies.REAPER,
         "Blutrausch",
         "Blood Frenzy",
-        "Heilt 2 HP bei jedem besiegten Gegner.",
-        "Restores 2 HP whenever an enemy is eliminated.",
+        "Heilt 2 Leben bei jedem besiegten Gegner.",
+        "Restores 2 Health whenever an enemy is eliminated.",
         30
     ),
     BOMBER_NOVA(

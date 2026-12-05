@@ -50,17 +50,18 @@ class HiveFlowView @JvmOverloads constructor(
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
 
     init {
+        UiFonts.init(context)
         AssetSpriteBank.init(context)
     }
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
-        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        typeface = UiFonts.displayBold
         textAlign = Paint.Align.CENTER
     }
     private val subText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#9FB4C9")
-        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        typeface = UiFonts.hudBold
         textAlign = Paint.Align.CENTER
     }
     private val scanlinePaint = Paint().apply {
@@ -216,7 +217,7 @@ class HiveFlowView @JvmOverloads constructor(
 
         // 2. 3D-Todes-Animationen (gefallene Soldaten, Panzer & Aliens), laufende Aliens & Kampf-Effekte
         drawCorpses(canvas, eng)
-        drawRunningAliens(canvas, eng, timeSec, pulse)
+        drawRunningAliens(canvas, eng, pulse)
         drawVisualEffects(canvas, eng)
 
         // 3. 5 Aktive Brut-Slots in der Mitte
@@ -280,7 +281,8 @@ class HiveFlowView @JvmOverloads constructor(
                     planetTheme = lvl.planetTheme,
                     isNight = lvl.isNight,
                     pulsePhase = pulse,
-                    highlightDeployable = false
+                    highlightDeployable = false,
+                    wallMask = computeWallMask(eng, x, y)
                 )
 
                 // Wachen zeichnen mit klarer Klassen-Farb-Signatur!
@@ -318,6 +320,25 @@ class HiveFlowView @JvmOverloads constructor(
         stroke.strokeWidth = if (eng.outcome != FlowOutcome.PLAYING) 4.5f else 2.5f
         workRect.set(roomLeft - 2f, roomTop - 2f, roomLeft + boardW + 2f, roomTop + boardH + 2f)
         canvas.drawRoundRect(workRect, 10f, 10f, stroke)
+    }
+
+    private fun isHullCell(eng: FlowGameEngine, x: Int, y: Int): Boolean {
+        if (x !in 0 until eng.gridWidth || y !in 0 until eng.gridHeight) return false
+        val k = eng.cells[x][y].kind
+        return k == FlowTileKind.WALL || k == FlowTileKind.WINDOW
+    }
+
+    private fun computeWallMask(eng: FlowGameEngine, x: Int, y: Int): Int {
+        var m = 0
+        if (isHullCell(eng, x, y - 1)) m = m or BiomechTheme.MASK_N
+        if (isHullCell(eng, x + 1, y)) m = m or BiomechTheme.MASK_E
+        if (isHullCell(eng, x, y + 1)) m = m or BiomechTheme.MASK_S
+        if (isHullCell(eng, x - 1, y)) m = m or BiomechTheme.MASK_W
+        if (isHullCell(eng, x + 1, y - 1)) m = m or BiomechTheme.MASK_NE
+        if (isHullCell(eng, x + 1, y + 1)) m = m or BiomechTheme.MASK_SE
+        if (isHullCell(eng, x - 1, y + 1)) m = m or BiomechTheme.MASK_SW
+        if (isHullCell(eng, x - 1, y - 1)) m = m or BiomechTheme.MASK_NW
+        return m
     }
 
     private fun drawGuardOnTile(canvas: Canvas, rect: RectF, cell: FlowCellState, pulse: Float) {
@@ -448,7 +469,7 @@ class HiveFlowView @JvmOverloads constructor(
         }
     }
 
-    private fun drawRunningAliens(canvas: Canvas, eng: FlowGameEngine, timeSec: Float, pulse: Float) {
+    private fun drawRunningAliens(canvas: Canvas, eng: FlowGameEngine, pulse: Float) {
         for (i in eng.runningAliens.indices) {
             val a = eng.runningAliens[i]
             val px = roomLeft + a.x * cellSize
@@ -753,10 +774,18 @@ class HiveFlowView @JvmOverloads constructor(
             text.textSize = (rect.height() * 0.35f).coerceIn(28f, 52f)
             canvas.drawText("×${pod.count}", countCenterX, iconRect.centerY() + text.textSize * 0.34f, text)
 
-            // Klassenname sauber unten auf dem Aktivierungs-Button
+            // Vollständiger Klassenname (keine Abkürzung!), automatisch passend in den Button skaliert
+            val fullName = pod.species.displayName
             subText.color = accent
-            subText.textSize = (rect.height() * 0.165f).coerceIn(19f, 28f)
-            canvas.drawText(pod.species.shortName, rect.centerX(), rect.bottom - rect.height() * 0.09f, subText)
+            var nameSize = (rect.height() * 0.165f).coerceIn(18f, 27f)
+            subText.textSize = nameSize
+            val maxNameW = (rect.width() - 14f).coerceAtLeast(36f)
+            val measuredW = subText.measureText(fullName)
+            if (measuredW > maxNameW) {
+                nameSize = (nameSize * (maxNameW / measuredW)).coerceAtLeast(12f)
+                subText.textSize = nameSize
+            }
+            canvas.drawText(fullName, rect.centerX(), rect.bottom - rect.height() * 0.085f, subText)
         } else {
             // Kompakter tieferer Block (Vorschau auf nächste Welle mit frontaler 3D-Porträt-Kachel)
             val iconSz = minOf(rect.width() * 0.38f, rect.height() * 0.76f)

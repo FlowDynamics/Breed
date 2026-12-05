@@ -3,13 +3,21 @@ package com.reeware.android.breed.engine
 import kotlin.math.abs
 
 /** Cardinal directions on the tactical room grid. */
-enum class Direction(val dx: Int, val dy: Int, private val labelDe: String, private val labelEn: String) {
-    NORTH(0, -1, "N", "N"),
-    EAST(1, 0, "O", "E"),
-    SOUTH(0, 1, "S", "S"),
-    WEST(-1, 0, "W", "W");
+enum class Direction(
+    val dx: Int,
+    val dy: Int,
+    private val labelDe: String,
+    private val labelEn: String,
+    private val nameDe: String,
+    private val nameEn: String
+) {
+    NORTH(0, -1, "N", "N", "Nord", "North"),
+    EAST(1, 0, "O", "E", "Ost", "East"),
+    SOUTH(0, 1, "S", "S", "Süd", "South"),
+    WEST(-1, 0, "W", "W", "West", "West");
 
     val label: String get() = GameLocale.tr(labelDe, labelEn)
+    val displayName: String get() = GameLocale.tr(nameDe, nameEn)
 
     fun opposite(): Direction = when (this) {
         NORTH -> SOUTH

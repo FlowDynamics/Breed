@@ -8,6 +8,7 @@ import android.graphics.Typeface
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -26,6 +27,7 @@ import com.reeware.android.breed.data.LocalStorage
 import com.reeware.android.breed.engine.*
 import com.reeware.android.breed.render.AssetSpriteBank
 import com.reeware.android.breed.render.HiveFlowView
+import com.reeware.android.breed.render.UiFonts
 
 /**
  * Haupt-Activity von BREED (Echtzeit Hive-Flow im Stil von Colony Flow × Alien/StarCraft):
@@ -80,6 +82,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        UiFonts.init(this)
         AssetSpriteBank.init(this)
         Thread { AssetSpriteBank.preloadAll(applicationContext) }.start()
         storage = LocalStorage(this)
@@ -232,24 +235,27 @@ class MainActivity : Activity() {
 
         titleText = TextView(this).apply {
             setTextColor(UiTheme.TEXT_PRIMARY)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
-            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.2f)
+            typeface = UiFonts.displayBold
+            letterSpacing = 0.02f
+            isSingleLine = true
             maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
         topRow.addView(titleText)
 
-        guardsBadge = UiTheme.makeBadgeView(this, UiTheme.ACCENT_ALERT, 10.5f).apply {
+        guardsBadge = UiTheme.makeBadgeView(this, UiTheme.ACCENT_ALERT, 9.6f).apply {
             layoutParams = UiTheme.rowLayoutParams(marginDp = 2, context = this@MainActivity)
         }
         topRow.addView(guardsBadge)
 
-        mutagensBadge = UiTheme.makeBadgeView(this, UiTheme.ACCENT_ALIEN, 10.5f).apply {
+        mutagensBadge = UiTheme.makeBadgeView(this, UiTheme.ACCENT_ALIEN, 9.6f).apply {
             layoutParams = UiTheme.rowLayoutParams(marginDp = 2, context = this@MainActivity)
         }
         topRow.addView(mutagensBadge)
 
-        langBtn = UiTheme.makeHudButton(this, "DE", textColor = UiTheme.ACCENT_CYAN, textSizeSp = 10.5f) {
+        langBtn = UiTheme.makeHudButton(this, "DE", textColor = UiTheme.ACCENT_CYAN, textSizeSp = 9.8f) {
             val next = GameLocale.toggle()
             storage.saveLanguageCode(next.code)
             bannerMessage = null
@@ -287,17 +293,17 @@ class MainActivity : Activity() {
             layoutParams = lp
         }
 
-        mapToggleBtn = UiTheme.makeHudButton(this, "Karte", textSizeSp = 10.5f) {
+        mapToggleBtn = UiTheme.makeHudButton(this, "Karte", textSizeSp = 10.2f) {
             AlienSoundEngine.playSfx(AlienSoundEngine.Sfx.UI_CLICK)
             isShowingMap = !isShowingMap
             syncAudioMode()
             refreshHud()
         }.apply {
-            layoutParams = UiTheme.rowLayoutParams(weight = 1f, marginDp = 2, context = this@MainActivity)
+            layoutParams = UiTheme.rowLayoutParams(weight = 0.85f, marginDp = 2, context = this@MainActivity)
         }
         navRow.addView(mapToggleBtn)
 
-        mutBtn = UiTheme.makeHudButton(this, "Mut.", textSizeSp = 10.5f) {
+        mutBtn = UiTheme.makeHudButton(this, "Mutation", textSizeSp = 10.2f) {
             AlienSoundEngine.playSfx(AlienSoundEngine.Sfx.UI_CLICK)
             MutationsDialog.show(
                 context = this,
@@ -312,7 +318,7 @@ class MainActivity : Activity() {
                 }
             )
         }.apply {
-            layoutParams = UiTheme.rowLayoutParams(weight = 0.85f, marginDp = 2, context = this@MainActivity)
+            layoutParams = UiTheme.rowLayoutParams(weight = 1.18f, marginDp = 2, context = this@MainActivity)
         }
         navRow.addView(mutBtn)
 
@@ -322,12 +328,12 @@ class MainActivity : Activity() {
             fillColor = Color.parseColor("#241C0F"),
             strokeColor = UiTheme.ACCENT_AMBER,
             textColor = UiTheme.ACCENT_AMBER,
-            textSizeSp = 10.5f
+            textSizeSp = 10.2f
         ) {
             AlienSoundEngine.playSfx(AlienSoundEngine.Sfx.UI_CLICK)
             openShopDialog()
         }.apply {
-            layoutParams = UiTheme.rowLayoutParams(weight = 1f, marginDp = 2, context = this@MainActivity)
+            layoutParams = UiTheme.rowLayoutParams(weight = 0.92f, marginDp = 2, context = this@MainActivity)
         }
         navRow.addView(shopBtn)
 
@@ -337,7 +343,7 @@ class MainActivity : Activity() {
             fillColor = Color.parseColor("#2B111C"),
             strokeColor = Color.parseColor("#FF335E"),
             textColor = Color.parseColor("#FF6B8A"),
-            textSizeSp = 10.5f
+            textSizeSp = 10.0f
         ) {
             if (flowEngine.triggerEliteStrike()) {
                 bannerMessage = GameLocale.tr(
@@ -349,16 +355,16 @@ class MainActivity : Activity() {
             }
         }.apply {
             visibility = View.GONE
-            layoutParams = UiTheme.rowLayoutParams(weight = 1.05f, marginDp = 2, context = this@MainActivity)
+            layoutParams = UiTheme.rowLayoutParams(weight = 1.0f, marginDp = 2, context = this@MainActivity)
         }
         navRow.addView(eliteStrikeBtn)
 
-        restartBtn = UiTheme.makeHudButton(this, "↺ Neu", textColor = UiTheme.ACCENT_CYAN, textSizeSp = 10.5f) {
+        restartBtn = UiTheme.makeHudButton(this, "↺ Neustart", textColor = UiTheme.ACCENT_CYAN, textSizeSp = 10.2f) {
             AlienSoundEngine.playSfx(AlienSoundEngine.Sfx.UI_CLICK)
             UiTheme.buzz(this, 20L)
             startFlowLevel(currentLevelId)
         }.apply {
-            layoutParams = UiTheme.rowLayoutParams(weight = 0.85f, marginDp = 2, context = this@MainActivity)
+            layoutParams = UiTheme.rowLayoutParams(weight = 1.15f, marginDp = 2, context = this@MainActivity)
         }
         navRow.addView(restartBtn)
 
@@ -377,8 +383,8 @@ class MainActivity : Activity() {
 
         hintBanner = TextView(this).apply {
             setTextColor(UiTheme.TEXT_MUTED)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
-            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.2f)
+            typeface = UiFonts.hudSemiBold
             maxLines = 2
             gravity = Gravity.CENTER_HORIZONTAL
             val pH = UiTheme.dp(this@MainActivity, 10)
@@ -445,12 +451,14 @@ class MainActivity : Activity() {
 
         mapRoomTitle = TextView(this).apply {
             setTextColor(UiTheme.TEXT_PRIMARY)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            typeface = UiFonts.displayBold
+            letterSpacing = 0.02f
         }
         mapRoomMeta = TextView(this).apply {
             setTextColor(UiTheme.TEXT_MUTED)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+            typeface = UiFonts.body
             val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             lp.topMargin = UiTheme.dp(this@MainActivity, 3)
             lp.bottomMargin = UiTheme.dp(this@MainActivity, 6)
@@ -467,39 +475,39 @@ class MainActivity : Activity() {
             Color.parseColor("#143221"),
             UiTheme.ACCENT_ALIEN,
             UiTheme.ACCENT_ALIEN,
-            12f
+            10.8f
         ) {
             if (progress.isRoomPlayable(selectedMapNodeId)) {
                 AlienSoundEngine.playSfx(AlienSoundEngine.Sfx.CONSOLE)
                 startFlowLevel(selectedMapNodeId)
             }
         }.apply {
-            layoutParams = UiTheme.rowLayoutParams(weight = 1.25f, marginDp = 2, context = this@MainActivity)
+            layoutParams = UiTheme.rowLayoutParams(weight = 1.28f, marginDp = 2, context = this@MainActivity)
         }
         actionsRow.addView(mapAttackBtn)
 
-        mapUpgradeBtn = UiTheme.makeHudButton(this, "Upgrade", textSizeSp = 11f) {
+        mapUpgradeBtn = UiTheme.makeHudButton(this, "Upgrade", textSizeSp = 10.2f) {
             AlienSoundEngine.playSfx(AlienSoundEngine.Sfx.UI_CLICK)
             val node = BuiltInCampaign.shipNodes.firstOrNull { it.levelId == selectedMapNodeId } ?: return@makeHudButton
             showRoomUpgradeDialog(node)
         }.apply {
-            layoutParams = UiTheme.rowLayoutParams(weight = 0.85f, marginDp = 2, context = this@MainActivity)
+            layoutParams = UiTheme.rowLayoutParams(weight = 0.88f, marginDp = 2, context = this@MainActivity)
         }
         actionsRow.addView(mapUpgradeBtn)
 
-        mapEditorBtn = UiTheme.makeHudButton(this, "Editor", textSizeSp = 11f) {
+        mapEditorBtn = UiTheme.makeHudButton(this, "Editor", textSizeSp = 10.2f) {
             AlienSoundEngine.playSfx(AlienSoundEngine.Sfx.UI_CLICK)
             startActivity(Intent(this, LevelEditorActivity::class.java))
         }.apply {
-            layoutParams = UiTheme.rowLayoutParams(weight = 0.75f, marginDp = 2, context = this@MainActivity)
+            layoutParams = UiTheme.rowLayoutParams(weight = 0.68f, marginDp = 2, context = this@MainActivity)
         }
         actionsRow.addView(mapEditorBtn)
 
-        mapResetBtn = UiTheme.makeHudButton(this, "Reset", textColor = UiTheme.ACCENT_ALERT) {
+        mapResetBtn = UiTheme.makeHudButton(this, "Zurücksetzen", textColor = UiTheme.ACCENT_ALERT, textSizeSp = 9.8f) {
             AlienSoundEngine.playSfx(AlienSoundEngine.Sfx.UI_CLICK)
             confirmResetCampaign()
         }.apply {
-            layoutParams = UiTheme.rowLayoutParams(weight = 0.65f, marginDp = 2, context = this@MainActivity)
+            layoutParams = UiTheme.rowLayoutParams(weight = 1.02f, marginDp = 2, context = this@MainActivity)
         }
         actionsRow.addView(mapResetBtn)
 
@@ -517,8 +525,8 @@ class MainActivity : Activity() {
             }
             FlowTapResult.NO_FREE_SLOTS -> {
                 bannerMessage = GameLocale.tr(
-                    "Alle 5 Brut-Slots sind voll! Warte bis ein Slot frei wird – oder starte mit '↺ Neu'.",
-                    "All 5 hive slots are full! Wait for a slot to clear – or tap '↺ Retry'."
+                    "Alle 5 Brut-Slots sind voll! Warte bis ein Slot frei wird – oder starte mit '↺ Neustart'.",
+                    "All 5 hive slots are full! Wait for a slot to clear – or tap '↺ Restart'."
                 )
                 UiTheme.buzz(this, 36L)
                 refreshHud()
@@ -610,12 +618,14 @@ class MainActivity : Activity() {
         } else {
             builder.setPositiveButton("OK", null)
         }
-        builder.show()
+        val dlg = builder.create()
+        dlg.show()
+        UiFonts.styleDialog(dlg)
     }
 
     private fun showDeadlockDialog() {
         UiTheme.buzz(this, 90L)
-        AlertDialog.Builder(this)
+        val dlg = AlertDialog.Builder(this)
             .setTitle(GameLocale.tr("Schwarm blockiert!", "Brood Stalled!"))
             .setMessage(
                 GameLocale.tr(
@@ -631,18 +641,20 @@ class MainActivity : Activity() {
                 syncAudioMode()
                 refreshHud()
             }
-            .show()
+            .create()
+        dlg.show()
+        UiFonts.styleDialog(dlg)
     }
 
     private fun refreshHud() {
         val lvl = FlowCampaign.levelById(currentLevelId)
-        mutagensBadge.text = "Mut:${progress.mutagens}"
+        mutagensBadge.text = "Mutagen: ${progress.mutagens}"
         langBtn.text = GameLocale.current.code.uppercase()
         soundBtn.text = if (AlienSoundEngine.isMuted()) "🔇" else "🔊"
         mapToggleBtn.text = if (isShowingMap) GameLocale.tr("Spielen", "Play") else GameLocale.tr("Karte", "Map")
-        mutBtn.text = "Mut."
-        shopBtn.text = if (equippedWeapons.isNotEmpty()) "★ Shop(${equippedWeapons.size})" else "★ Shop"
-        restartBtn.text = GameLocale.tr("↺ Neu", "↺ Retry")
+        mutBtn.text = GameLocale.tr("Mutation", "Mutation")
+        shopBtn.text = if (equippedWeapons.isNotEmpty()) "★ Shop (${equippedWeapons.size})" else "★ Shop"
+        restartBtn.text = GameLocale.tr("↺ Neustart", "↺ Restart")
 
         UiTheme.setVisible(gameContainer, !isShowingMap)
         UiTheme.setVisible(mapContainer, isShowingMap)
@@ -657,15 +669,17 @@ class MainActivity : Activity() {
         }
 
         if (isShowingMap) {
+            titleText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.5f)
             titleText.text = GameLocale.tr("SCHIFFSKARTE · SEKTOR-ÜBERSICHT", "SHIP MAP · SECTOR OVERVIEW")
             renderMapPanel()
             return
         }
 
+        titleText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.2f)
         titleText.text = lvl.title
         guardsBadge.text = GameLocale.tr(
-            "Wachen:${flowEngine.remainingGuards}/${flowEngine.totalGuards}",
-            "Guards:${flowEngine.remainingGuards}/${flowEngine.totalGuards}"
+            "Wachen: ${flowEngine.remainingGuards}/${flowEngine.totalGuards}",
+            "Guards: ${flowEngine.remainingGuards}/${flowEngine.totalGuards}"
         )
         hintBanner.text = bannerMessage ?: lvl.hint
         hintBanner.setTextColor(if (bannerMessage != null) UiTheme.ACCENT_AMBER else UiTheme.TEXT_MUTED)
@@ -707,7 +721,7 @@ class MainActivity : Activity() {
         UiTheme.styleToggleButton(mapUpgradeBtn, canUpgrade, UiTheme.ACCENT_AMBER, canUpgrade)
 
         mapEditorBtn.text = "Editor"
-        mapResetBtn.text = "Reset"
+        mapResetBtn.text = GameLocale.tr("Zurücksetzen", "Reset")
     }
 
     private fun showRoomUpgradeDialog(node: ShipRoomNode) {
@@ -716,11 +730,16 @@ class MainActivity : Activity() {
         val labels = options.map { up ->
             val active = progress.roomUpgrades[node.levelId] == up
             if (active) "${up.displayName} [${GameLocale.tr("AKTIV", "ACTIVE")}]"
-            else "${up.displayName} (${up.costMutagens} Mut)"
+            else "${up.displayName} (${up.costMutagens} ${GameLocale.tr("Mutagene", "Mutagens")})"
         }.toTypedArray()
 
-        AlertDialog.Builder(this)
-            .setTitle(GameLocale.tr("Ausbau: ${node.title} (Mut: ${progress.mutagens})", "Upgrade: ${node.title} (Mut: ${progress.mutagens})"))
+        val dlg = AlertDialog.Builder(this)
+            .setTitle(
+                GameLocale.tr(
+                    "Ausbau: ${node.title} (Mutagene: ${progress.mutagens})",
+                    "Upgrade: ${node.title} (Mutagens: ${progress.mutagens})"
+                )
+            )
             .setItems(labels) { _, idx ->
                 val updated = progress.upgradeRoom(node.levelId, options[idx])
                 if (updated != null) {
@@ -738,7 +757,9 @@ class MainActivity : Activity() {
                 }
             }
             .setNegativeButton(GameLocale.tr("Abbrechen", "Cancel"), null)
-            .show()
+            .create()
+        dlg.show()
+        UiFonts.styleDialog(dlg)
     }
 
     private fun showHelpDialog() {
@@ -746,6 +767,7 @@ class MainActivity : Activity() {
         val body = TextView(this).apply {
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            typeface = UiFonts.body
             text = GameLocale.tr(
                 buildString {
                     append("SO SPIELST DU BREED:\n")
@@ -757,7 +779,7 @@ class MainActivity : Activity() {
                     append("• Grün (Säure-Brut) → Belagerungs-Panzer\n")
                     append("• Orange (Koloss) → Pyro-Wachen\n")
                     append("• Cyan (Netz-Brut) → Auto-Geschütze\n")
-                    append("• Magenta (Psyche) → Kommandanten ★\n\n")
+                    append("• Magenta (Schwarm-Psyche) → Kommandanten ★\n\n")
                     append("WICHTIG:\n")
                     append("• Du hast genau 5 Brut-Slots! Aktivierst du Aliens, deren Wachen noch hinter anderen Reihen versteckt sind, warten sie im Slot.\n")
                     append("• Säurefässer neben Wachen explodieren automatisch und sprengen verschlossene Schotts auf!")
@@ -772,7 +794,7 @@ class MainActivity : Activity() {
                     append("• Green (Acid Spitter) → Siege Tanks\n")
                     append("• Orange (Brute) → Pyro Guards\n")
                     append("• Cyan (Web Weaver) → Auto-Turrets\n")
-                    append("• Magenta (Psion) → Commanders ★\n\n")
+                    append("• Magenta (Hive Psion) → Commanders ★\n\n")
                     append("KEY RULES:\n")
                     append("• You only have 5 hive slots! Activating aliens whose guards are still blocked behind other rows stalls that slot until the front clears.\n")
                     append("• Acid barrels next to guards explode automatically and blast open armored barriers!")
@@ -781,15 +803,17 @@ class MainActivity : Activity() {
         }
         scroll.setBackgroundColor(UiTheme.BG_PANEL)
         scroll.addView(body)
-        AlertDialog.Builder(this)
+        val dlg = AlertDialog.Builder(this)
             .setTitle(GameLocale.tr("Spielprinzip", "How to Play"))
             .setView(scroll)
             .setPositiveButton(GameLocale.tr("Los geht's!", "Let's go!"), null)
-            .show()
+            .create()
+        dlg.show()
+        UiFonts.styleDialog(dlg)
     }
 
     private fun confirmResetCampaign() {
-        AlertDialog.Builder(this)
+        val dlg = AlertDialog.Builder(this)
             .setTitle(GameLocale.tr("Kampagne zurücksetzen?", "Reset Campaign?"))
             .setMessage(
                 GameLocale.tr(
@@ -803,7 +827,9 @@ class MainActivity : Activity() {
                 startFlowLevel(FlowCampaign.levels.first().id)
             }
             .setNegativeButton(GameLocale.tr("Abbrechen", "Cancel"), null)
-            .show()
+            .create()
+        dlg.show()
+        UiFonts.styleDialog(dlg)
     }
 
     companion object {

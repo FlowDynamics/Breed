@@ -35,6 +35,7 @@ object AssetSpriteBank {
     private val spriteCache = ConcurrentHashMap<String, Bitmap>()
     private val portraitCache = ConcurrentHashMap<String, Bitmap>()
     private val tileCache = ConcurrentHashMap<String, Bitmap>()
+    private val planetCache = ConcurrentHashMap<String, Bitmap>()
     private val missingKeys = ConcurrentHashMap.newKeySet<String>()
 
     @Volatile
@@ -203,6 +204,63 @@ object AssetSpriteBank {
         return true
     }
 
+    fun getPlanetSheet(planetKey: String): Bitmap? {
+        planetCache[planetKey]?.let { return it }
+        val bmp = decodeAsset("breed3d/planets/$planetKey.webp") ?: return null
+        planetCache[planetKey] = bmp
+        return bmp
+    }
+
+    /**
+     * Zeichnet einen nahtlos interpolierten Frame aus einem 2D-Grid-Planeten-Spritesheet
+     * ([cols] × [rows] Frames, max. 2048px GPU-sicher ab Android API 24).
+     * Durch weiches Alpha-Crossfade zwischen Frame A und B dreht sich der 3D-Planet
+     * samt wabernden Saturn-Sturm-Turbulenzen butterweich mit 60 FPS!
+     */
+    fun drawAnimatedPlanet(
+        canvas: Canvas,
+        planetKey: String,
+        phase01: Float,
+        dst: RectF,
+        srcWork: Rect,
+        cols: Int = 4,
+        rows: Int = 4,
+        alpha: Int = 255,
+        paint: Paint = bitmapPaint
+    ): Boolean {
+        val sheet = getPlanetSheet(planetKey) ?: return false
+        val total = (cols * rows).coerceAtLeast(1)
+        val cellW = (sheet.width / cols).coerceAtLeast(1)
+        val cellH = (sheet.height / rows).coerceAtLeast(1)
+        val norm = ((phase01 % 1f) + 1f) % 1f
+        val fPos = norm * total
+        val idxA = fPos.toInt() % total
+        val idxB = (idxA + 1) % total
+        val frac = fPos - fPos.toInt()
+        // Smoothstep-Crossfade für besonders organische Wolken- & Ring-Übergänge
+        val blend = frac * frac * (3f - 2f * frac)
+
+        val prevAlpha = paint.alpha
+        val baseA = alpha.coerceIn(0, 255)
+        if (baseA <= 0) return true
+
+        val colA = idxA % cols
+        val rowA = idxA / cols
+        srcWork.set(colA * cellW, rowA * cellH, (colA + 1) * cellW, (rowA + 1) * cellH)
+        paint.alpha = (baseA * (1f - blend * 0.45f)).toInt().coerceIn(0, 255)
+        canvas.drawBitmap(sheet, srcWork, dst, paint)
+
+        if (blend > 0.01f && idxB != idxA) {
+            val colB = idxB % cols
+            val rowB = idxB / cols
+            srcWork.set(colB * cellW, rowB * cellH, (colB + 1) * cellW, (rowB + 1) * cellH)
+            paint.alpha = (baseA * blend).toInt().coerceIn(0, 255)
+            canvas.drawBitmap(sheet, srcWork, dst, paint)
+        }
+        paint.alpha = prevAlpha
+        return true
+    }
+
     /** Zeichnet den dunklen biomechanischen Raumschiff-Hintergrund im Center-Crop-Modus. */
     fun drawBackdrop(
         canvas: Canvas,
@@ -246,8 +304,18 @@ object AssetSpriteBank {
             val k = guardKey(g)
             for (st in AnimState.entries) getSpriteStrip(k, st)
         }
-        for (t in listOf("tile_floor", "tile_creep", "tile_wall", "tile_barrel", "tile_barrier", "bg_nostromo", "bg_kryon")) {
+        for (t in listOf(
+            "tile_floor", "tile_creep", "tile_wall", "tile_wall_top", "tile_wall_front",
+            "tile_barrel", "tile_barrier", "bg_nostromo", "bg_kryon"
+        )) {
             getTile(t)
+        }
+        for (p in listOf(
+            "planet_splash_saturn", "planet_moon_eerie",
+            "planet_acheron_ash", "planet_kryon_ice",
+            "planet_xeno_nebula", "planet_orbit_wreck"
+        )) {
+            getPlanetSheet(p)
         }
     }
 }
