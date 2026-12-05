@@ -106,6 +106,7 @@ enum class FlowEventKind {
     ALIEN_SPAWNED,
     COMBAT_HIT,
     GUARD_KILLED,
+    ALIEN_KILLED,
     BARREL_BLAST,
     SLOT_CLEARED,
     ELITE_STRIKE,
@@ -120,7 +121,11 @@ class FlowCellState(
     var guardType: FlowGuardType? = null,
     var reserved: Boolean = false,
     var exposed: Boolean = false,
-    var hitFlashSec: Float = 0f
+    var hitFlashSec: Float = 0f,
+    var isFighting: Boolean = false,
+    var fightAnimSec: Float = 0f,
+    var fightFacingLeft: Boolean = false,
+    var hpRatio: Float = 1f
 )
 
 /** Belegter Slot in der 5er-Brut-Leiste zwischen Stapel und Zimmer. */
@@ -152,9 +157,28 @@ class RunningAlien(
     var y: Float,
     var phase: RunningAlienPhase = RunningAlienPhase.RUNNING,
     var fightTimerSec: Float = 0f,
-    val fightDurationSec: Float = 0.30f,
+    val fightDurationSec: Float = 0.54f,
     var facingX: Float = 0f,
-    var facingY: Float = -1f
+    var facingY: Float = -1f,
+    var walkDist: Float = 0f,
+    var hpRatio: Float = 1f,
+    var hitFlashSec: Float = 0f,
+    var willDieInSkirmish: Boolean = false,
+    var secondVolleyFired: Boolean = false,
+    var approachShotFired: Boolean = false
+)
+
+/** 3D-Todes- oder Rückzugs-Animation für besiegte Soldaten/Panzer UND gefallene Aliens. */
+class FlowCorpse(
+    val x: Float,
+    val y: Float,
+    val isAlien: Boolean,
+    val species: AlienSpecies? = null,
+    val guardType: FlowGuardType? = null,
+    val facingLeft: Boolean = false,
+    val survivedProwl: Boolean = false,
+    var ageSec: Float = 0f,
+    val durationSec: Float = 1.45f
 )
 
 /** Kurzlebiger visueller Kampf-Effekt (Laser, Krallenschnitt, Säure-Spritzer, Fass-Explosion). */

@@ -18,6 +18,8 @@ class SpritePainter {
     }
     private val path = Path()
     private val rect = RectF()
+    private val srcRect = Rect()
+    private val spriteDst = RectF()
 
     fun drawAlien(
         canvas: Canvas,
@@ -28,7 +30,11 @@ class SpritePainter {
         maxHp: Int,
         hatchCountdown: Int = 0,
         isSelected: Boolean = false,
-        pulsePhase: Float = 0f
+        pulsePhase: Float = 0f,
+        animState: AnimState = AnimState.IDLE,
+        frameIndex: Int = ((pulsePhase * 2.5f).toInt()),
+        flipX: Boolean = false,
+        alpha: Int = 255
     ) {
         val cx = cellRect.centerX()
         val cy = cellRect.centerY()
@@ -44,7 +50,34 @@ class SpritePainter {
         when (stage) {
             EvolutionStage.EGG -> drawEgg(canvas, cx, cy, size, accent, hatchCountdown, pulsePhase)
             EvolutionStage.LARVA -> drawLarva(canvas, cx, cy, size, accent)
-            EvolutionStage.ADULT, EvolutionStage.ALPHA -> drawAdultAlien(canvas, cx, cy, size, species, stage == EvolutionStage.ALPHA, accent)
+            EvolutionStage.ADULT, EvolutionStage.ALPHA -> {
+                val isAlpha = stage == EvolutionStage.ALPHA
+                if (isAlpha) {
+                    stroke.color = Color.argb(185, 255, 220, 90)
+                    stroke.strokeWidth = size * 0.045f
+                    canvas.drawCircle(cx, cy, size * 0.42f, stroke)
+                }
+                val pad = if (isAlpha) -size * 0.14f else -size * 0.09f
+                spriteDst.set(
+                    cellRect.left + pad,
+                    cellRect.top + pad,
+                    cellRect.right - pad,
+                    cellRect.bottom - pad
+                )
+                val drew3d = AssetSpriteBank.drawSpriteFrame(
+                    canvas = canvas,
+                    unitKey = AssetSpriteBank.speciesKey(species),
+                    state = animState,
+                    frameIndex = frameIndex,
+                    dst = spriteDst,
+                    srcWork = srcRect,
+                    flipHorizontal = flipX,
+                    alpha = alpha
+                )
+                if (!drew3d) {
+                    drawAdultAlien(canvas, cx, cy, size, species, isAlpha, accent)
+                }
+            }
         }
 
         drawHealthBar(canvas, cellRect, hp, maxHp, accent)
@@ -226,81 +259,105 @@ class SpritePainter {
         }
     }
 
-    fun drawHuman(canvas: Canvas, cellRect: RectF, human: HumanRuntimeState) {
+    fun drawHuman(
+        canvas: Canvas,
+        cellRect: RectF,
+        human: HumanRuntimeState,
+        guardType: FlowGuardType? = null,
+        animState: AnimState = AnimState.IDLE,
+        frameIndex: Int = 0,
+        flipX: Boolean = (human.facing == Direction.WEST),
+        alpha: Int = 255
+    ) {
         val cx = cellRect.centerX()
         val cy = cellRect.centerY()
         val size = cellRect.width()
 
-        canvas.save()
-        val angle = when (human.facing) {
-            Direction.NORTH -> 0f
-            Direction.EAST -> 90f
-            Direction.SOUTH -> 180f
-            Direction.WEST -> 270f
-        }
-        canvas.rotate(angle, cx, cy)
+        val unitKey = guardType?.let { AssetSpriteBank.guardKey(it) } ?: AssetSpriteBank.humanKey(human.type)
+        val pad = -size * 0.09f
+        spriteDst.set(
+            cellRect.left + pad,
+            cellRect.top + pad,
+            cellRect.right - pad,
+            cellRect.bottom - pad
+        )
+        val effectiveAlpha = if (human.type.isStationary && !human.powered) (alpha * 0.55f).toInt() else alpha
+        val drew3d = AssetSpriteBank.drawSpriteFrame(
+            canvas = canvas,
+            unitKey = unitKey,
+            state = animState,
+            frameIndex = frameIndex,
+            dst = spriteDst,
+            srcWork = srcRect,
+            flipHorizontal = flipX,
+            alpha = effectiveAlpha
+        )
+        if (!drew3d) {
+            canvas.save()
+            val angle = when (human.facing) {
+                Direction.NORTH -> 0f
+                Direction.EAST -> 90f
+                Direction.SOUTH -> 180f
+                Direction.WEST -> 270f
+            }
+            canvas.rotate(angle, cx, cy)
 
-        when (human.type) {
-            HumanType.MARINE -> {
-                // StarCraft Terran-style broad shoulder armor + rifle
-                fill.color = Color.parseColor("#2C4B78")
-                rect.set(cx - size * 0.28f, cy - size * 0.16f, cx + size * 0.28f, cy + size * 0.2f)
-                canvas.drawRoundRect(rect, size * 0.1f, size * 0.1f, fill)
-                stroke.color = Color.parseColor("#7AB8FF")
-                stroke.strokeWidth = size * 0.045f
-                canvas.drawRoundRect(rect, size * 0.1f, size * 0.1f, stroke)
-                // Helmet visor
-                fill.color = Color.parseColor("#DCEEFF")
-                canvas.drawCircle(cx, cy - size * 0.04f, size * 0.11f, fill)
-                // Rifle barrel pointing North (rotated by facing)
-                stroke.color = Color.parseColor("#B0C4DE")
-                stroke.strokeWidth = size * 0.07f
-                canvas.drawLine(cx + size * 0.12f, cy - size * 0.06f, cx + size * 0.12f, cy - size * 0.38f, stroke)
+            when (human.type) {
+                HumanType.MARINE -> {
+                    fill.color = Color.parseColor("#2C4B78")
+                    rect.set(cx - size * 0.28f, cy - size * 0.16f, cx + size * 0.28f, cy + size * 0.2f)
+                    canvas.drawRoundRect(rect, size * 0.1f, size * 0.1f, fill)
+                    stroke.color = Color.parseColor("#7AB8FF")
+                    stroke.strokeWidth = size * 0.045f
+                    canvas.drawRoundRect(rect, size * 0.1f, size * 0.1f, stroke)
+                    fill.color = Color.parseColor("#DCEEFF")
+                    canvas.drawCircle(cx, cy - size * 0.04f, size * 0.11f, fill)
+                    stroke.color = Color.parseColor("#B0C4DE")
+                    stroke.strokeWidth = size * 0.07f
+                    canvas.drawLine(cx + size * 0.12f, cy - size * 0.06f, cx + size * 0.12f, cy - size * 0.38f, stroke)
+                }
+                HumanType.PYRO -> {
+                    fill.color = Color.parseColor("#8A2E1A")
+                    rect.set(cx - size * 0.30f, cy - size * 0.16f, cx + size * 0.30f, cy + size * 0.22f)
+                    canvas.drawRoundRect(rect, size * 0.1f, size * 0.1f, fill)
+                    stroke.color = Color.parseColor("#FF7833")
+                    stroke.strokeWidth = size * 0.05f
+                    canvas.drawRoundRect(rect, size * 0.1f, size * 0.1f, stroke)
+                    fill.color = Color.parseColor("#FFAA33")
+                    canvas.drawCircle(cx, cy - size * 0.05f, size * 0.10f, fill)
+                    stroke.color = Color.parseColor("#FF5722")
+                    stroke.strokeWidth = size * 0.07f
+                    canvas.drawLine(cx - size * 0.14f, cy - size * 0.1f, cx - size * 0.14f, cy - size * 0.38f, stroke)
+                    canvas.drawLine(cx + size * 0.14f, cy - size * 0.1f, cx + size * 0.14f, cy - size * 0.38f, stroke)
+                }
+                HumanType.TANK -> {
+                    fill.color = Color.parseColor("#2A313A")
+                    canvas.drawRect(cx - size * 0.38f, cy - size * 0.30f, cx - size * 0.22f, cy + size * 0.30f, fill)
+                    canvas.drawRect(cx + size * 0.22f, cy - size * 0.30f, cx + size * 0.38f, cy + size * 0.30f, fill)
+                    fill.color = Color.parseColor("#4C5B6E")
+                    rect.set(cx - size * 0.28f, cy - size * 0.24f, cx + size * 0.28f, cy + size * 0.26f)
+                    canvas.drawRoundRect(rect, size * 0.08f, size * 0.08f, fill)
+                    stroke.color = Color.parseColor("#B0C6DE")
+                    stroke.strokeWidth = size * 0.045f
+                    canvas.drawRoundRect(rect, size * 0.08f, size * 0.08f, stroke)
+                    stroke.color = Color.parseColor("#CFD8DC")
+                    stroke.strokeWidth = size * 0.10f
+                    canvas.drawLine(cx, cy, cx, cy - size * 0.44f, stroke)
+                }
+                HumanType.TURRET -> {
+                    val activeColor = if (human.powered) Color.parseColor("#FF3355") else Color.parseColor("#546E7A")
+                    fill.color = Color.parseColor("#262B33")
+                    canvas.drawCircle(cx, cy, size * 0.28f, fill)
+                    stroke.color = activeColor
+                    stroke.strokeWidth = size * 0.06f
+                    canvas.drawCircle(cx, cy, size * 0.28f, stroke)
+                    stroke.strokeWidth = size * 0.075f
+                    canvas.drawLine(cx - size * 0.08f, cy, cx - size * 0.08f, cy - size * 0.40f, stroke)
+                    canvas.drawLine(cx + size * 0.08f, cy, cx + size * 0.08f, cy - size * 0.40f, stroke)
+                }
             }
-            HumanType.PYRO -> {
-                // Orange-red firebat armor + twin fuel tanks + twin nozzles
-                fill.color = Color.parseColor("#8A2E1A")
-                rect.set(cx - size * 0.30f, cy - size * 0.16f, cx + size * 0.30f, cy + size * 0.22f)
-                canvas.drawRoundRect(rect, size * 0.1f, size * 0.1f, fill)
-                stroke.color = Color.parseColor("#FF7833")
-                stroke.strokeWidth = size * 0.05f
-                canvas.drawRoundRect(rect, size * 0.1f, size * 0.1f, stroke)
-                fill.color = Color.parseColor("#FFAA33")
-                canvas.drawCircle(cx, cy - size * 0.05f, size * 0.10f, fill)
-                stroke.color = Color.parseColor("#FF5722")
-                stroke.strokeWidth = size * 0.07f
-                canvas.drawLine(cx - size * 0.14f, cy - size * 0.1f, cx - size * 0.14f, cy - size * 0.38f, stroke)
-                canvas.drawLine(cx + size * 0.14f, cy - size * 0.1f, cx + size * 0.14f, cy - size * 0.38f, stroke)
-            }
-            HumanType.TANK -> {
-                // Heavy armored siege tank tracks + turret + cannon
-                fill.color = Color.parseColor("#2A313A")
-                canvas.drawRect(cx - size * 0.38f, cy - size * 0.30f, cx - size * 0.22f, cy + size * 0.30f, fill)
-                canvas.drawRect(cx + size * 0.22f, cy - size * 0.30f, cx + size * 0.38f, cy + size * 0.30f, fill)
-                fill.color = Color.parseColor("#4C5B6E")
-                rect.set(cx - size * 0.28f, cy - size * 0.24f, cx + size * 0.28f, cy + size * 0.26f)
-                canvas.drawRoundRect(rect, size * 0.08f, size * 0.08f, fill)
-                stroke.color = Color.parseColor("#B0C6DE")
-                stroke.strokeWidth = size * 0.045f
-                canvas.drawRoundRect(rect, size * 0.08f, size * 0.08f, stroke)
-                // Heavy main cannon
-                stroke.color = Color.parseColor("#CFD8DC")
-                stroke.strokeWidth = size * 0.10f
-                canvas.drawLine(cx, cy, cx, cy - size * 0.44f, stroke)
-            }
-            HumanType.TURRET -> {
-                val activeColor = if (human.powered) Color.parseColor("#FF3355") else Color.parseColor("#546E7A")
-                fill.color = Color.parseColor("#262B33")
-                canvas.drawCircle(cx, cy, size * 0.28f, fill)
-                stroke.color = activeColor
-                stroke.strokeWidth = size * 0.06f
-                canvas.drawCircle(cx, cy, size * 0.28f, stroke)
-                stroke.strokeWidth = size * 0.075f
-                canvas.drawLine(cx - size * 0.08f, cy, cx - size * 0.08f, cy - size * 0.40f, stroke)
-                canvas.drawLine(cx + size * 0.08f, cy, cx + size * 0.08f, cy - size * 0.40f, stroke)
-            }
+            canvas.restore()
         }
-        canvas.restore()
 
         val barColor = if (human.type.isStationary && !human.powered) Color.GRAY else Color.parseColor("#FF4455")
         drawHealthBar(canvas, cellRect, human.hp, human.maxHp, barColor)

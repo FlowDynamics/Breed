@@ -8,6 +8,7 @@ import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -16,6 +17,7 @@ import com.reeware.android.breed.BuildConfig
 import com.reeware.android.breed.audio.AlienSoundEngine
 import com.reeware.android.breed.billing.BillingManager
 import com.reeware.android.breed.engine.*
+import com.reeware.android.breed.render.AssetSpriteBank
 
 /**
  * Zweisprachiger In-App-Shop für BREED:
@@ -172,6 +174,30 @@ object ShopDialog {
                     val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                     lp.bottomMargin = 12
                     layoutParams = lp
+                }
+
+                val portraitSpecies = when (product) {
+                    ShopProduct.ALIEN_REAPER, ShopProduct.APEX_BUNDLE -> AlienSpecies.REAPER
+                    ShopProduct.ALIEN_BOMBER -> AlienSpecies.BOMBER
+                    else -> null
+                }
+                val pBmp = portraitSpecies?.let { AssetSpriteBank.getAlienPortrait(it) }
+                if (pBmp != null) {
+                    val pSz = UiTheme.dp(activity, 52)
+                    card.addView(ImageView(activity).apply {
+                        setImageBitmap(pBmp)
+                        scaleType = ImageView.ScaleType.CENTER_CROP
+                        setPadding(3, 3, 3, 3)
+                        background = GradientDrawable().apply {
+                            setColor(Color.parseColor("#0B1118"))
+                            cornerRadius = 11f
+                            setStroke(2, if (isOwned) UiTheme.ACCENT_ALIEN else accent)
+                        }
+                        clipToOutline = true
+                        layoutParams = LinearLayout.LayoutParams(pSz, pSz).apply {
+                            rightMargin = UiTheme.dp(activity, 10)
+                        }
+                    })
                 }
 
                 val info = LinearLayout(activity).apply {

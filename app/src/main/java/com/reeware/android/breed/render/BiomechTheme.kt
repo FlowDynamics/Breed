@@ -38,6 +38,7 @@ class BiomechTheme {
 
     private val workRect = RectF()
     private val workPath = Path()
+    private val srcRect = Rect()
 
     fun drawTile(
         canvas: Canvas,
@@ -55,35 +56,40 @@ class BiomechTheme {
 
         when (cell.type) {
             TileType.WALL -> {
-                fillPaint.color = hullSteel
-                canvas.drawRect(rect, fillPaint)
+                if (AssetSpriteBank.drawTile(canvas, "tile_wall", rect, srcRect)) {
+                    strokePaint.color = Color.argb(110, 52, 82, 98)
+                    strokePaint.strokeWidth = 1.2f
+                    canvas.drawRect(rect, strokePaint)
+                } else {
+                    fillPaint.color = hullSteel
+                    canvas.drawRect(rect, fillPaint)
 
-                // Tiefe organisch-biomechanische Stahlrippen (H.R.-Giger-inspiriert)
-                strokePaint.color = ribShadow
-                strokePaint.strokeWidth = w * 0.09f
-                canvas.drawLine(rect.left + w * 0.14f, rect.top, rect.left + w * 0.14f, rect.bottom, strokePaint)
-                canvas.drawLine(rect.right - w * 0.14f, rect.top, rect.right - w * 0.14f, rect.bottom, strokePaint)
+                    // Tiefe organisch-biomechanische Stahlrippen (H.R.-Giger-inspiriert)
+                    strokePaint.color = ribShadow
+                    strokePaint.strokeWidth = w * 0.09f
+                    canvas.drawLine(rect.left + w * 0.14f, rect.top, rect.left + w * 0.14f, rect.bottom, strokePaint)
+                    canvas.drawLine(rect.right - w * 0.14f, rect.top, rect.right - w * 0.14f, rect.bottom, strokePaint)
 
-                strokePaint.color = ribHighlight
-                strokePaint.strokeWidth = w * 0.05f
-                for (i in 1..3) {
-                    val y = rect.top + h * (i / 4f)
-                    workPath.reset()
-                    workPath.moveTo(rect.left + w * 0.08f, y)
-                    workPath.quadTo(cx, y - h * 0.14f, rect.right - w * 0.08f, y)
-                    canvas.drawPath(workPath, strokePaint)
+                    strokePaint.color = ribHighlight
+                    strokePaint.strokeWidth = w * 0.05f
+                    for (i in 1..3) {
+                        val y = rect.top + h * (i / 4f)
+                        workPath.reset()
+                        workPath.moveTo(rect.left + w * 0.08f, y)
+                        workPath.quadTo(cx, y - h * 0.14f, rect.right - w * 0.08f, y)
+                        canvas.drawPath(workPath, strokePaint)
+                    }
+
+                    fillPaint.color = ribShadow
+                    canvas.drawRect(cx - w * 0.09f, rect.top, cx + w * 0.09f, rect.bottom, fillPaint)
+                    strokePaint.color = Color.argb(95, 110, 140, 170)
+                    strokePaint.strokeWidth = 1.4f
+                    canvas.drawLine(cx - w * 0.04f, rect.top + h * 0.1f, cx - w * 0.04f, rect.bottom - h * 0.1f, strokePaint)
+
+                    strokePaint.color = Color.parseColor("#2A3544")
+                    strokePaint.strokeWidth = 1.5f
+                    canvas.drawRect(rect, strokePaint)
                 }
-
-                // Zentraler dunkler Bio-Kabelkanal + dezenter metallischer Glanzpunkt
-                fillPaint.color = ribShadow
-                canvas.drawRect(cx - w * 0.09f, rect.top, cx + w * 0.09f, rect.bottom, fillPaint)
-                strokePaint.color = Color.argb(95, 110, 140, 170)
-                strokePaint.strokeWidth = 1.4f
-                canvas.drawLine(cx - w * 0.04f, rect.top + h * 0.1f, cx - w * 0.04f, rect.bottom - h * 0.1f, strokePaint)
-
-                strokePaint.color = Color.parseColor("#2A3544")
-                strokePaint.strokeWidth = 1.5f
-                canvas.drawRect(rect, strokePaint)
             }
 
             TileType.WINDOW -> {
@@ -147,7 +153,14 @@ class BiomechTheme {
     }
 
     private fun drawBaseFloorGrate(canvas: Canvas, rect: RectF, gx: Int, gy: Int) {
-        // Leicht variierende dunkle Metallplatten für räumliche Tiefe
+        if (AssetSpriteBank.drawTile(canvas, "tile_floor", rect, srcRect)) {
+            if ((gx + gy) % 2 != 0) {
+                fillPaint.color = Color.argb(24, 0, 0, 0)
+                canvas.drawRect(rect, fillPaint)
+            }
+            return
+        }
+        // Leicht variierende dunkle Metallplatten für räumliche Tiefe (Fallback)
         val alt = (gx + gy) % 2 == 0
         fillPaint.color = if (alt) floorBase else Color.parseColor("#0D131C")
         canvas.drawRect(rect, fillPaint)
@@ -158,7 +171,6 @@ class BiomechTheme {
         strokePaint.strokeWidth = 1.4f
         canvas.drawRect(rect, strokePaint)
 
-        // Industrielle Deck-Gitterlinien & Nietenpunkte (Alien-Breed-Flair)
         canvas.drawLine(rect.left + w * 0.22f, rect.top + h * 0.20f, rect.right - w * 0.22f, rect.top + h * 0.20f, strokePaint)
         canvas.drawLine(rect.left + w * 0.22f, rect.bottom - h * 0.20f, rect.right - w * 0.22f, rect.bottom - h * 0.20f, strokePaint)
 
@@ -172,6 +184,12 @@ class BiomechTheme {
         val cx = rect.centerX()
         val cy = rect.centerY()
         val w = rect.width()
+        if (AssetSpriteBank.drawTile(canvas, "tile_creep", rect, srcRect)) {
+            val glowA = (22 + (sin(pulsePhase * 2.4f + seed * 0.7f) * 16f).toInt()).coerceIn(8, 46)
+            fillPaint.color = Color.argb(glowA, 82, 255, 148)
+            canvas.drawCircle(cx, cy, w * 0.30f, fillPaint)
+            return
+        }
         fillPaint.color = creepBase
         workRect.set(rect.left + w * 0.04f, rect.top + w * 0.04f, rect.right - w * 0.04f, rect.bottom - w * 0.04f)
         canvas.drawRoundRect(workRect, w * 0.24f, w * 0.24f, fillPaint)
@@ -180,7 +198,6 @@ class BiomechTheme {
         strokePaint.color = creepVein
         strokePaint.strokeWidth = w * 0.048f
         canvas.drawCircle(cx, cy, w * 0.24f * pulse, strokePaint)
-        // Organische Adern zu den Kanten
         strokePaint.color = Color.argb(125, 145, 50, 185)
         strokePaint.strokeWidth = w * 0.028f
         canvas.drawLine(cx - w * 0.34f, cy - w * 0.12f, cx + w * 0.28f, cy + w * 0.18f, strokePaint)
@@ -251,11 +268,15 @@ class BiomechTheme {
     private fun drawBarrel(canvas: Canvas, rect: RectF, pulsePhase: Float) {
         val cx = rect.centerX()
         val cy = rect.centerY()
-        val r = rect.width() * 0.29f
+        val r = rect.width() * 0.31f
         // Subtiles giftgrünes Warn-Leuchten
-        val aura = (35 + (sin(pulsePhase * 3.8f) * 25f).toInt()).coerceIn(15, 75)
-        fillPaint.color = Color.argb(aura, 102, 255, 90)
+        val aura = (42 + (sin(pulsePhase * 3.8f) * 28f).toInt()).coerceIn(18, 86)
+        fillPaint.color = Color.argb(aura, 102, 255, 85)
         canvas.drawCircle(cx, cy, r * 1.38f, fillPaint)
+
+        if (AssetSpriteBank.drawTile(canvas, "tile_barrel", rect, srcRect)) {
+            return
+        }
 
         fillPaint.color = Color.parseColor("#17381B")
         canvas.drawCircle(cx, cy, r, fillPaint)
@@ -278,6 +299,14 @@ class BiomechTheme {
             strokePaint.strokeWidth = w * 0.04f
             canvas.drawLine(rect.left + w * 0.18f, rect.centerY(), rect.right - w * 0.18f, rect.centerY(), strokePaint)
         } else {
+            if (AssetSpriteBank.drawTile(canvas, "tile_barrier", rect, srcRect)) {
+                if (linkId > 0) {
+                    textPaint.color = Color.parseColor("#FFD180")
+                    textPaint.textSize = w * 0.21f
+                    canvas.drawText("S$linkId", rect.centerX(), rect.bottom - h * 0.05f, textPaint)
+                }
+                return
+            }
             workRect.set(rect.left + w * 0.05f, rect.top + h * 0.14f, rect.right - w * 0.05f, rect.bottom - h * 0.14f)
             fillPaint.color = Color.parseColor("#341E22")
             canvas.drawRect(workRect, fillPaint)

@@ -44,7 +44,14 @@ class HiveFlowView @JvmOverloads constructor(
     // Vorallokierte Zeichenobjekte
     private val workRect = RectF()
     private val iconRect = RectF()
+    private val bgDstRect = RectF()
+    private val srcRect = Rect()
+    private val clipPath = Path()
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+
+    init {
+        AssetSpriteBank.init(context)
+    }
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
@@ -163,6 +170,16 @@ class HiveFlowView @JvmOverloads constructor(
         canvas.drawColor(theme.voidBg)
 
         val eng = engine ?: return
+        // Düsterer biomechanischer Alien-Raumschiff-Hintergrund
+        AssetSpriteBank.drawBackdrop(
+            canvas = canvas,
+            theme = eng.level.planetTheme,
+            viewW = width.toFloat(),
+            viewH = height.toFloat(),
+            srcWork = srcRect,
+            dstWork = bgDstRect,
+            alpha = if (eng.level.isNight) 170 else 215
+        )
         val nowMs = SystemClock.uptimeMillis()
         val dtSec = ((nowMs - lastFrameMs).coerceIn(0L, 50L)) / 1000f
         lastFrameMs = nowMs
@@ -197,7 +214,8 @@ class HiveFlowView @JvmOverloads constructor(
         // 1. Raumschiff-Zimmer oben
         drawRoomBoard(canvas, eng, timeSec, pulse)
 
-        // 2. Laufende & kämpfende Aliens + Kampf-Effekte
+        // 2. 3D-Todes-Animationen (gefallene Soldaten, Panzer & Aliens), laufende Aliens & Kampf-Effekte
+        drawCorpses(canvas, eng)
         drawRunningAliens(canvas, eng, timeSec, pulse)
         drawVisualEffects(canvas, eng)
 
@@ -323,18 +341,32 @@ class HiveFlowView @JvmOverloads constructor(
         stroke.strokeWidth = if (cell.exposed) cellSize * 0.055f else cellSize * 0.025f
         canvas.drawRoundRect(iconRect, cellSize * 0.14f, cellSize * 0.14f, stroke)
 
-        // Wachen-Silhouette zeichnen (ohne kleine HP-Leiste, da 1 Alien = 1 Wache -> noch sauberer!)
+        // 3D-Wache (Meshy 4K PBR -> Blender Spritesheet: IDLE oder ATTACK im Gefecht!)
         val dummyHuman = HumanRuntimeState(
             id = "g",
             type = gType.humanVisual,
             pos = cell.pos,
-            hp = 1,
-            maxHp = 0,
+            hp = if (cell.isFighting) (cell.hpRatio * 100f).toInt().coerceAtLeast(1) else 1,
+            maxHp = if (cell.isFighting) 100 else 0,
             armor = 0,
             facing = Direction.SOUTH,
             powered = true
         )
-        sprites.drawHuman(canvas, rect, dummyHuman)
+        val gState = if (cell.isFighting) AnimState.ATTACK else AnimState.IDLE
+        val gFrame = if (cell.isFighting) {
+            (cell.fightAnimSec * 12f).toInt()
+        } else {
+            ((pulse * 1.9f) + cell.pos.x * 1.3f + cell.pos.y * 0.7f).toInt()
+        }
+        sprites.drawHuman(
+            canvas = canvas,
+            cellRect = rect,
+            human = dummyHuman,
+            guardType = gType,
+            animState = gState,
+            frameIndex = gFrame,
+            flipX = cell.fightFacingLeft
+        )
 
         // Kommandanten-Krone/Stern zur klaren Unterscheidung vom normalen Space Marine
         if (gType == FlowGuardType.COMMANDER) {
@@ -356,28 +388,97 @@ class HiveFlowView @JvmOverloads constructor(
         }
     }
 
+    private fun drawCorpses(canvas: Canvas, eng: FlowGameEngine) {
+        for (i in eng.corpses.indices) {
+            val cp = eng.corpses[i]
+            val t = (cp.ageSec / cp.durationSec).coerceIn(0f, 1f)
+            val px = roomLeft + cp.x * cellSize
+            val py = roomTop + cp.y * cellSize
+            val half = cellSize * 0.50f
+
+            if (cp.survivedProwl && cp.isAlien && cp.species != null) {
+                // Siegreiches Alien schleicht kurz über den Creep und verschwindet im Schatten
+                val fadeAlpha = ((1f - t) * 235f).toInt().coerceIn(0, 235)
+                val rise = t * cellSize * 0.22f
+                iconRect.set(px - half, py - half - rise, px + half, py + half - rise)
+                AssetSpriteBank.drawSpriteFrame(
+                    canvas = canvas,
+                    unitKey = AssetSpriteBank.speciesKey(cp.species),
+                    state = AnimState.WALK,
+                    frameIndex = (cp.ageSec * 14f).toInt(),
+                    dst = iconRect,
+                    srcWork = srcRect,
+                    flipHorizontal = cp.facingLeft,
+                    alpha = fadeAlpha
+                )
+                continue
+            }
+
+            // Säure-/Brandfleck unter der fallenden 3D-Figur
+            val poolR = cellSize * (0.18f + minOf(1f, t * 2.2f) * 0.24f)
+            val poolAlpha = ((1f - t * 0.65f) * 145f).toInt().coerceIn(0, 145)
+            if (cp.isAlien && cp.species != null) {
+                val ac = cp.species.accentColorHex.toInt()
+                fill.color = Color.argb(poolAlpha, Color.red(ac), Color.green(ac), Color.blue(ac))
+            } else {
+                fill.color = Color.argb(poolAlpha, 195, 42, 32)
+            }
+            canvas.drawCircle(px, py + cellSize * 0.14f, poolR, fill)
+
+            val unitKey = when {
+                cp.isAlien && cp.species != null -> AssetSpriteBank.speciesKey(cp.species)
+                !cp.isAlien && cp.guardType != null -> AssetSpriteBank.guardKey(cp.guardType)
+                else -> continue
+            }
+            // 6-Frame 3D-Todes-Animation abspielen und auf dem letzten Frame ausblenden
+            val frameIdx = (t * 1.45f * (AnimState.DEATH.frameCount - 1)).toInt()
+                .coerceIn(0, AnimState.DEATH.frameCount - 1)
+            val alpha = if (t < 0.65f) 255 else ((1f - (t - 0.65f) / 0.35f) * 255f).toInt().coerceIn(0, 255)
+            iconRect.set(px - half, py - half, px + half, py + half)
+            AssetSpriteBank.drawSpriteFrame(
+                canvas = canvas,
+                unitKey = unitKey,
+                state = AnimState.DEATH,
+                frameIndex = frameIdx,
+                dst = iconRect,
+                srcWork = srcRect,
+                flipHorizontal = cp.facingLeft,
+                alpha = alpha
+            )
+        }
+    }
+
     private fun drawRunningAliens(canvas: Canvas, eng: FlowGameEngine, timeSec: Float, pulse: Float) {
         for (i in eng.runningAliens.indices) {
             val a = eng.runningAliens[i]
             val px = roomLeft + a.x * cellSize
             val py = roomTop + a.y * cellSize
-            // Lebendiges Scurrying-Wippen beim Stürmen & Zustoßen im Nahkampf
-            val bob = if (a.phase == RunningAlienPhase.RUNNING) {
-                sin(timeSec * 28f + i * 1.7f) * cellSize * 0.05f
+            val isFighting = a.phase == RunningAlienPhase.FIGHTING
+            val aState = if (isFighting) AnimState.ATTACK else AnimState.WALK
+            val aFrame = if (isFighting) {
+                ((a.fightTimerSec / a.fightDurationSec) * 10f).toInt()
             } else {
-                sin(a.fightTimerSec * 38f) * cellSize * 0.08f
+                (a.walkDist * 6.5f + i).toInt()
             }
-            val half = cellSize * 0.44f
-            iconRect.set(px - half + bob, py - half, px + half + bob, py + half)
+            val lungeY = if (isFighting) -sin(a.fightTimerSec * 28f) * cellSize * 0.08f else 0f
+            val half = cellSize * 0.49f
+            iconRect.set(px - half, py - half + lungeY, px + half, py + half + lungeY)
             sprites.drawAlien(
                 canvas = canvas,
                 cellRect = iconRect,
                 species = a.species,
                 stage = EvolutionStage.ADULT,
-                hp = 1,
-                maxHp = 0,
-                pulsePhase = pulse
+                hp = if (a.hpRatio < 0.99f || isFighting) (a.hpRatio * 100f).toInt().coerceAtLeast(1) else 1,
+                maxHp = if (a.hpRatio < 0.99f || isFighting) 100 else 0,
+                pulsePhase = pulse,
+                animState = aState,
+                frameIndex = aFrame,
+                flipX = a.facingX < -0.05f
             )
+            if (a.hitFlashSec > 0f) {
+                fill.color = Color.argb(115, 255, 80, 70)
+                canvas.drawCircle(px, py, cellSize * 0.30f, fill)
+            }
         }
     }
 
@@ -474,15 +575,29 @@ class HiveFlowView @JvmOverloads constructor(
                 stroke.strokeWidth = if (slot.stalled) 4f else 3.2f
                 canvas.drawRoundRect(workRect, 12f, 12f, stroke)
 
-                // Alien-Icon oben im Slot
-                val iconSz = minOf(workRect.width() * 0.64f, workRect.height() * 0.56f)
+                // Frontales 3D-Alien-Porträt (schaut den Spieler direkt an!) im aktiven Brut-Slot
+                val iconSz = minOf(workRect.width() * 0.78f, workRect.height() * 0.62f)
                 iconRect.set(
                     workRect.centerX() - iconSz * 0.5f,
                     workRect.top + workRect.height() * 0.06f,
                     workRect.centerX() + iconSz * 0.5f,
                     workRect.top + workRect.height() * 0.06f + iconSz
                 )
-                sprites.drawAlien(canvas, iconRect, slot.species, EvolutionStage.ADULT, 1, 0, pulsePhase = pulse)
+                val drewPortrait = AssetSpriteBank.drawRoundedPortrait(
+                    canvas = canvas,
+                    species = slot.species,
+                    dst = iconRect,
+                    cornerRadius = 10f,
+                    clipPath = clipPath,
+                    srcWork = srcRect
+                )
+                if (drewPortrait) {
+                    stroke.color = Color.argb(180, Color.red(accent), Color.green(accent), Color.blue(accent))
+                    stroke.strokeWidth = 2f
+                    canvas.drawRoundRect(iconRect, 10f, 10f, stroke)
+                } else {
+                    sprites.drawAlien(canvas, iconRect, slot.species, EvolutionStage.ADULT, 1, 0, pulsePhase = pulse)
+                }
 
                 // Große Rest-Anzahl unten im Slot
                 text.color = Color.WHITE
@@ -605,39 +720,68 @@ class HiveFlowView @JvmOverloads constructor(
         }
 
         if (isFront) {
-            // Alien-Silhouette links/oben + große klare Zahl rechts/unten + Klassen-Kurzname
-            val iconSz = minOf(rect.width() * 0.48f, rect.height() * 0.56f)
+            // Großes frontales 3D-Alien-Porträt (Alien schaut dich direkt an!) im Aktivierungs-Button
+            val pPad = 7f
+            val portraitH = (rect.height() * 0.70f).coerceAtLeast(48f)
+            val portraitW = (rect.width() * 0.56f).coerceAtLeast(portraitH * 0.85f)
+            val pSz = minOf(portraitW, portraitH)
             iconRect.set(
-                rect.left + rect.width() * 0.08f,
-                rect.top + rect.height() * 0.10f,
-                rect.left + rect.width() * 0.08f + iconSz,
-                rect.top + rect.height() * 0.10f + iconSz
+                rect.left + pPad,
+                rect.top + pPad,
+                rect.left + pPad + pSz,
+                rect.top + pPad + pSz
             )
-            sprites.drawAlien(canvas, iconRect, pod.species, EvolutionStage.ADULT, 1, 0, pulsePhase = pulse)
+            val drewPortrait = AssetSpriteBank.drawRoundedPortrait(
+                canvas = canvas,
+                species = pod.species,
+                dst = iconRect,
+                cornerRadius = 12f,
+                clipPath = clipPath,
+                srcWork = srcRect
+            )
+            if (drewPortrait) {
+                stroke.color = Color.argb(if (hasTargetNow) 240 else 165, Color.red(accent), Color.green(accent), Color.blue(accent))
+                stroke.strokeWidth = if (hasTargetNow) 2.8f else 1.8f
+                canvas.drawRoundRect(iconRect, 12f, 12f, stroke)
+            } else {
+                sprites.drawAlien(canvas, iconRect, pod.species, EvolutionStage.ADULT, 1, 0, pulsePhase = pulse)
+            }
 
-            // Große klare Anzahl der Aliens in diesem Block
+            // Große klare Anzahl der Aliens rechts neben dem Porträt
+            val countCenterX = (iconRect.right + rect.right) * 0.5f
             text.color = Color.WHITE
-            text.textSize = rect.height() * 0.38f
-            canvas.drawText("${pod.count}", rect.right - rect.width() * 0.27f, rect.top + rect.height() * 0.52f, text)
+            text.textSize = (rect.height() * 0.35f).coerceIn(28f, 52f)
+            canvas.drawText("×${pod.count}", countCenterX, iconRect.centerY() + text.textSize * 0.34f, text)
 
-            // Klassenname unten auf dem Block
+            // Klassenname sauber unten auf dem Aktivierungs-Button
             subText.color = accent
-            subText.textSize = (rect.height() * 0.17f).coerceIn(20f, 30f)
-            canvas.drawText(pod.species.shortName, rect.centerX(), rect.bottom - rect.height() * 0.12f, subText)
+            subText.textSize = (rect.height() * 0.165f).coerceIn(19f, 28f)
+            canvas.drawText(pod.species.shortName, rect.centerX(), rect.bottom - rect.height() * 0.09f, subText)
         } else {
-            // Kompakter tieferer Block (Vorschau auf nächste Welle)
-            val iconSz = minOf(rect.width() * 0.34f, rect.height() * 0.68f)
+            // Kompakter tieferer Block (Vorschau auf nächste Welle mit frontaler 3D-Porträt-Kachel)
+            val iconSz = minOf(rect.width() * 0.38f, rect.height() * 0.76f)
             iconRect.set(
-                rect.left + rect.width() * 0.14f,
+                rect.left + 10f,
                 rect.centerY() - iconSz * 0.5f,
-                rect.left + rect.width() * 0.14f + iconSz,
+                rect.left + 10f + iconSz,
                 rect.centerY() + iconSz * 0.5f
             )
-            sprites.drawAlien(canvas, iconRect, pod.species, EvolutionStage.ADULT, 1, 0, pulsePhase = pulse)
+            val drewPortrait = AssetSpriteBank.drawRoundedPortrait(
+                canvas = canvas,
+                species = pod.species,
+                dst = iconRect,
+                cornerRadius = 9f,
+                clipPath = clipPath,
+                srcWork = srcRect,
+                alpha = 205
+            )
+            if (!drewPortrait) {
+                sprites.drawAlien(canvas, iconRect, pod.species, EvolutionStage.ADULT, 1, 0, pulsePhase = pulse)
+            }
 
-            text.color = Color.argb(200, 235, 245, 255)
+            text.color = Color.argb(215, 235, 245, 255)
             text.textSize = rect.height() * 0.40f
-            canvas.drawText("${pod.count}", rect.right - rect.width() * 0.28f, rect.centerY() + text.textSize * 0.35f, text)
+            canvas.drawText("×${pod.count}", (iconRect.right + rect.right) * 0.5f, rect.centerY() + text.textSize * 0.35f, text)
         }
     }
 

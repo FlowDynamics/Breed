@@ -1,5 +1,4 @@
-Update v1.0.3 – Deutlich einfachere Bedienung:
-• Aufgeräumtes 2-Reihen-Bedienfeld statt 22 einzelner Buttons
-• 1-Tipp-Auto-Route: Tippe direkt dein Ziel, ein Vent oder eine Konsole auf dem Brett an – der kürzeste Weg wird automatisch geplant!
-• Ein einziger smarter Kontext-Button (Vent / Schalter / Schlüpfen / Warten) & übersichtliche Stufen-Auswahl
-• Größeres Spielfeld mit klarem Cyan-Reichweiten-Highlight
+Großes 3D-Update v1.1.0:
+• Alle 7 Alien-Klassen, menschliche Truppen (Space Marines, Pyro-Wachen, Kommandanten, Belagerungspanzer, Auto-Geschütze) sowie Wände, Böden, Säurefässer & Schotts als echte 3D-Figuren im biomechanischen Alien-Stil
+• Echte Lauf-, Kampf-, Schuss- & Todes-Animationen: Aliens und Soldaten vernichten sich gegenseitig sichtbar
+• Frontale 3D-Alien-Porträts in allen Aktivierungs-Buttons, Slots, Shop & Mutationen

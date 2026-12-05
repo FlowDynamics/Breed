@@ -1,5 +1,4 @@
-Update v1.0.3 – Simplified Controls:
-• Streamlined 2-row bottom dock replacing 22 separate buttons
-• 1-Tap Auto-Route: tap any reachable tile, Vent, or Console directly on the board to automatically queue the shortest path!
-• Single smart context action button (Vent / Switch / Hatch / Wait) & clean stage picker
-• Larger playfield with clear cyan reachable-range highlights
+Major 3D Update v1.1.0:
+• All 7 alien classes, human forces (Space Marines, Pyro Guards, Commanders, Siege Tanks, Auto-Turrets), plus biomechanical Alien-style walls, floors, acid barrels, blast doors & starship backdrop rebuilt as real 3D PBR miniatures
+• Animated walk, attack, gunfire & death cycles: both aliens and soldiers visibly destroy each other
+• Front-facing 3D alien portraits on every activation button, slot, shop & mutation card

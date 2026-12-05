@@ -18,3 +18,13 @@ video/audio/
 video/preview_frames/
 video/__pycache__/
 
+# Meshy 3D raw GLBs, rigs, animations, sidecar meta.json (signed URLs) & raw PNG frames
+3d_assets/models/
+3d_assets/rigs/
+3d_assets/anims/
+3d_assets/rig_inputs/
+3d_assets/renders_raw/
+3d_assets/__pycache__/
+3d_assets/anim_fighting.json
+
+

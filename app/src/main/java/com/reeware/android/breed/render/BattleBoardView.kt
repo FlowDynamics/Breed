@@ -55,6 +55,8 @@ class BattleBoardView @JvmOverloads constructor(
     private val tileRect = RectF()
     private val interpRect = RectF()
     private val hintRect = RectF()
+    private val bgDstRect = RectF()
+    private val srcRect = Rect()
     private val conePath = Path()
     private var vignetteShader: Shader? = null
 
@@ -92,6 +94,7 @@ class BattleBoardView @JvmOverloads constructor(
     var onCellTap: ((GridPos) -> Unit)? = null
 
     init {
+        AssetSpriteBank.init(context)
         for (i in 0 until dustCount) {
             dustX[i] = ((i * 73 + 17) % 100) / 100f
             dustY[i] = ((i * 41 + 31) % 100) / 100f
@@ -244,6 +247,15 @@ class BattleBoardView @JvmOverloads constructor(
         canvas.drawColor(theme.voidBg)
 
         val lvl = level ?: return
+        AssetSpriteBank.drawBackdrop(
+            canvas = canvas,
+            theme = lvl.planetTheme,
+            viewW = width.toFloat(),
+            viewH = height.toFloat(),
+            srcWork = srcRect,
+            dstWork = bgDstRect,
+            alpha = 185
+        )
         val nowMs = SystemClock.uptimeMillis()
         val timeSec = nowMs / 1000f
         val pulsePhase = timeSec * 1.4f
@@ -342,6 +354,19 @@ class BattleBoardView @JvmOverloads constructor(
                     drawY = alien.pos.y.toFloat()
                 }
                 gridFloatToRect(drawX, drawY, interpRect)
+                val moved = prev != null && prev.pos != alien.pos
+                val isWalking = moved && moveT < 0.98f
+                val isAttacking = !isWalking && effectT in 0.01f..0.75f && snap.effects.any { it.from == alien.pos }
+                val aState = when {
+                    isWalking -> AnimState.WALK
+                    isAttacking -> AnimState.ATTACK
+                    else -> AnimState.IDLE
+                }
+                val aFrame = when (aState) {
+                    AnimState.WALK -> (moveT * 8f).toInt()
+                    AnimState.ATTACK -> (effectT * 8f).toInt()
+                    else -> (pulsePhase * 2.5f + i).toInt()
+                }
                 sprites.drawAlien(
                     canvas = canvas,
                     cellRect = interpRect,
@@ -350,7 +375,10 @@ class BattleBoardView @JvmOverloads constructor(
                     hp = alien.hp,
                     maxHp = alien.maxHp,
                     hatchCountdown = alien.hatchCountdown,
-                    pulsePhase = pulsePhase
+                    pulsePhase = pulsePhase,
+                    animState = aState,
+                    frameIndex = aFrame,
+                    flipX = (prev != null && alien.pos.x < prev.pos.x)
                 )
             }
 
@@ -369,7 +397,27 @@ class BattleBoardView @JvmOverloads constructor(
                     drawY = human.pos.y.toFloat()
                 }
                 gridFloatToRect(drawX, drawY, interpRect)
-                sprites.drawHuman(canvas, interpRect, human)
+                val hMoved = prev != null && prev.pos != human.pos
+                val hWalking = hMoved && moveT < 0.98f
+                val hAttacking = !hWalking && effectT in 0.01f..0.75f && snap.effects.any { it.from == human.pos }
+                val hState = when {
+                    hWalking -> AnimState.WALK
+                    hAttacking -> AnimState.ATTACK
+                    else -> AnimState.IDLE
+                }
+                val hFrame = when (hState) {
+                    AnimState.WALK -> (moveT * 8f).toInt()
+                    AnimState.ATTACK -> (effectT * 8f).toInt()
+                    else -> (pulsePhase * 2.1f + i).toInt()
+                }
+                sprites.drawHuman(
+                    canvas = canvas,
+                    cellRect = interpRect,
+                    human = human,
+                    animState = hState,
+                    frameIndex = hFrame,
+                    flipX = (human.facing == Direction.WEST)
+                )
             }
 
             // Animierte Kampf-Effekte
@@ -640,25 +688,50 @@ class BattleBoardView @JvmOverloads constructor(
         val fade = (1f - effectT).coerceIn(0f, 1f)
         if (fade <= 0.02f) return
 
+        val deathFrame = (effectT * (AnimState.DEATH.frameCount - 1)).toInt()
+            .coerceIn(0, AnimState.DEATH.frameCount - 1)
+        val spriteAlpha = (fade * 255f).toInt().coerceIn(0, 255)
+
         for (i in prev.humans.indices) {
             val h = prev.humans[i]
             if (h.isAlive && h.id !in currHumanIds) {
-                val cx = centerX(h.pos)
-                val cy = centerY(h.pos)
+                cellToRect(h.pos, interpRect)
+                val cx = interpRect.centerX()
+                val cy = interpRect.centerY()
                 effectPaint.style = Paint.Style.STROKE
-                effectPaint.strokeWidth = cellSize * 0.06f
-                effectPaint.color = Color.argb((fade * 220f).toInt(), 255, 70, 75)
-                canvas.drawCircle(cx, cy, cellSize * (0.22f + effectT * 0.42f), effectPaint)
+                effectPaint.strokeWidth = cellSize * 0.055f
+                effectPaint.color = Color.argb((fade * 210f).toInt(), 255, 70, 75)
+                canvas.drawCircle(cx, cy, cellSize * (0.20f + effectT * 0.38f), effectPaint)
+                AssetSpriteBank.drawSpriteFrame(
+                    canvas = canvas,
+                    unitKey = AssetSpriteBank.humanKey(h.type),
+                    state = AnimState.DEATH,
+                    frameIndex = deathFrame,
+                    dst = interpRect,
+                    srcWork = srcRect,
+                    flipHorizontal = (h.facing == Direction.WEST),
+                    alpha = spriteAlpha
+                )
             }
         }
         for (i in prev.aliens.indices) {
             val a = prev.aliens[i]
             if (a.isAlive && a.id !in currAlienIds) {
-                val cx = centerX(a.pos)
-                val cy = centerY(a.pos)
+                cellToRect(a.pos, interpRect)
+                val cx = interpRect.centerX()
+                val cy = interpRect.centerY()
                 effectPaint.style = Paint.Style.FILL
-                effectPaint.color = Color.argb((fade * 145f).toInt(), 90, 255, 95)
+                effectPaint.color = Color.argb((fade * 140f).toInt(), 90, 255, 95)
                 canvas.drawCircle(cx, cy, cellSize * (0.18f + effectT * 0.28f), effectPaint)
+                AssetSpriteBank.drawSpriteFrame(
+                    canvas = canvas,
+                    unitKey = AssetSpriteBank.speciesKey(a.species),
+                    state = AnimState.DEATH,
+                    frameIndex = deathFrame,
+                    dst = interpRect,
+                    srcWork = srcRect,
+                    alpha = spriteAlpha
+                )
             }
         }
     }

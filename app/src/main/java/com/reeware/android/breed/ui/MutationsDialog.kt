@@ -8,10 +8,12 @@ import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.reeware.android.breed.engine.*
+import com.reeware.android.breed.render.AssetSpriteBank
 
 /**
  * Zeigt alle festen Art-Mutations-Bäume (5 Basis-Arten + 2 optionale Shop-Elite-Arten;
@@ -87,14 +89,41 @@ object MutationsDialog {
                     layoutParams = lp
                 }
 
-                card.addView(TextView(context).apply {
+                val headerRow = LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(0, 0, 0, 10)
+                }
+                val portraitBmp = AssetSpriteBank.getAlienPortrait(species)
+                if (portraitBmp != null) {
+                    val pSize = UiTheme.dp(context, 56)
+                    headerRow.addView(ImageView(context).apply {
+                        setImageBitmap(portraitBmp)
+                        scaleType = ImageView.ScaleType.CENTER_CROP
+                        setPadding(3, 3, 3, 3)
+                        background = GradientDrawable().apply {
+                            setColor(Color.parseColor("#0B1118"))
+                            cornerRadius = 12f
+                            setStroke(2, if (speciesUnlocked) accent else UiTheme.BORDER_STEEL)
+                        }
+                        clipToOutline = true
+                        layoutParams = LinearLayout.LayoutParams(pSize, pSize).apply {
+                            rightMargin = UiTheme.dp(context, 12)
+                        }
+                    })
+                }
+                val titleCol = LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                }
+                titleCol.addView(TextView(context).apply {
                     val lockSuffix = if (speciesUnlocked) "" else GameLocale.tr(" [SHOP 🔒]", " [SHOP 🔒]")
                     text = "${species.displayName.uppercase()} · ${species.roleTag}$lockSuffix"
                     setTextColor(accent)
                     textSize = 14f
                     typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
                 })
-                card.addView(TextView(context).apply {
+                titleCol.addView(TextView(context).apply {
                     val ventTxt = if (species.canUseVent) GameLocale.tr(" · Vent-fähig", " · Vent-capable") else ""
                     text = GameLocale.tr(
                         "Basis: HP ${species.baseHp} · ANG ${species.baseAttack} · RÜS ${species.baseArmor} · RW ${species.attackRange}$ventTxt",
@@ -102,8 +131,10 @@ object MutationsDialog {
                     )
                     setTextColor(UiTheme.TEXT_PRIMARY)
                     textSize = 11f
-                    setPadding(0, 4, 0, 10)
+                    setPadding(0, 4, 0, 0)
                 })
+                headerRow.addView(titleCol)
+                card.addView(headerRow)
 
                 if (!speciesUnlocked) {
                     card.addView(Button(context).apply {

@@ -125,4 +125,41 @@ class FlowGameTest {
         }
         assertEquals(FlowOutcome.VICTORY, engine.outcome)
     }
+
+    @Test
+    fun mutualDestructionSpawnsBothHumanAndAlienDeathAnimations() {
+        val lvl = FlowCampaign.levelById("level_01_cargo")
+        val engine = FlowGameEngine(lvl)
+        var sawGuardKilled = false
+        var sawAlienKilled = false
+        var sawHumanCorpse = false
+        var sawAlienCorpse = false
+
+        var taps = 0
+        while (engine.outcome == FlowOutcome.PLAYING && taps < 40) {
+            val col = engine.columns.indices.firstOrNull { c ->
+                val p = engine.columns[c].firstOrNull() ?: return@firstOrNull false
+                engine.canTapColumn(c) && engine.hasExposedTargetFor(p.species)
+            } ?: engine.columns.indices.firstOrNull { engine.canTapColumn(it) }
+            if (col != null) {
+                engine.tapColumn(col)
+                taps++
+            }
+            repeat(60) {
+                if (engine.outcome == FlowOutcome.PLAYING) {
+                    engine.update(0.05f)
+                    val ev = engine.drainEvents()
+                    if (FlowEventKind.GUARD_KILLED in ev) sawGuardKilled = true
+                    if (FlowEventKind.ALIEN_KILLED in ev) sawAlienKilled = true
+                    if (engine.corpses.any { !it.isAlien }) sawHumanCorpse = true
+                    if (engine.corpses.any { it.isAlien && !it.survivedProwl }) sawAlienCorpse = true
+                }
+            }
+        }
+        assertEquals(FlowOutcome.VICTORY, engine.outcome)
+        assertTrue("Aliens müssen Soldaten vernichten", sawGuardKilled && engine.guardsKilled == engine.totalGuards)
+        assertTrue("Soldaten müssen Aliens im Gegenfeuer vernichten", sawAlienKilled && engine.aliensKilled > 0)
+        assertTrue("3D-Todesanimation für Soldaten muss erzeugt werden", sawHumanCorpse)
+        assertTrue("3D-Todesanimation für gefallene Aliens muss erzeugt werden", sawAlienCorpse)
+    }
 }

@@ -24,6 +24,7 @@ import com.reeware.android.breed.data.BuiltInCampaign
 import com.reeware.android.breed.data.FlowCampaign
 import com.reeware.android.breed.data.LocalStorage
 import com.reeware.android.breed.engine.*
+import com.reeware.android.breed.render.AssetSpriteBank
 import com.reeware.android.breed.render.HiveFlowView
 
 /**
@@ -79,6 +80,8 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AssetSpriteBank.init(this)
+        Thread { AssetSpriteBank.preloadAll(applicationContext) }.start()
         storage = LocalStorage(this)
         GameLocale.applyPreference(storage.loadLanguageCode())
         progress = storage.loadCampaignProgress(BuiltInCampaign.shipNodes)
@@ -540,6 +543,7 @@ class MainActivity : Activity() {
                 FlowEventKind.POD_DEPLOYED -> AlienSoundEngine.playSfx(AlienSoundEngine.Sfx.PLACE_ALIEN)
                 FlowEventKind.COMBAT_HIT -> AlienSoundEngine.playSfx(AlienSoundEngine.Sfx.CLAW)
                 FlowEventKind.GUARD_KILLED -> AlienSoundEngine.playSfx(AlienSoundEngine.Sfx.ACID)
+                FlowEventKind.ALIEN_KILLED -> AlienSoundEngine.playSfx(AlienSoundEngine.Sfx.LASER)
                 FlowEventKind.BARREL_BLAST -> {
                     AlienSoundEngine.playSfx(AlienSoundEngine.Sfx.EXPLOSION)
                     UiTheme.buzz(this, 45L)
@@ -586,8 +590,8 @@ class MainActivity : Activity() {
             .setTitle(GameLocale.tr("SIEG! Zimmer freigeräumt!", "VICTORY! Room Cleared!"))
             .setMessage(
                 GameLocale.tr(
-                    "${lvl.title} komplett vom Schwarm übernommen!\n\nBelohnung: +$reward Mutagene (Gesamt: ${progress.mutagens}).",
-                    "${lvl.title} completely overrun by your brood!\n\nReward: +$reward Mutagens (Total: ${progress.mutagens})."
+                    "${lvl.title} komplett vom Schwarm übernommen!\n\nVernichtete Truppen: ${flowEngine.guardsKilled} · Gefallene Aliens: ${flowEngine.aliensKilled}\nBelohnung: +$reward Mutagene (Gesamt: ${progress.mutagens}).",
+                    "${lvl.title} completely overrun by your brood!\n\nForces Eliminated: ${flowEngine.guardsKilled} · Aliens Lost: ${flowEngine.aliensKilled}\nReward: +$reward Mutagens (Total: ${progress.mutagens})."
                 )
             )
             .setNegativeButton(GameLocale.tr("Schiffskarte", "Ship Map")) { _, _ ->

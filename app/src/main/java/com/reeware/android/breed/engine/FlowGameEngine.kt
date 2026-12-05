@@ -33,6 +33,7 @@ class FlowGameEngine(
 
     val slots: Array<FlowActiveSlot?> = arrayOfNulls(slotCount)
     val runningAliens: MutableList<RunningAlien> = mutableListOf()
+    val corpses: MutableList<FlowCorpse> = mutableListOf()
     val visualFx: MutableList<FlowVisualFx> = mutableListOf()
     val recentEvents: MutableList<FlowEventKind> = mutableListOf()
 
@@ -42,6 +43,10 @@ class FlowGameEngine(
     var totalGuards: Int = 0
         private set
     var remainingGuards: Int = 0
+        private set
+    var guardsKilled: Int = 0
+        private set
+    var aliensKilled: Int = 0
         private set
 
     var screenShakeSec: Float = 0f
@@ -78,8 +83,8 @@ class FlowGameEngine(
         val mutBonus = (unlockedMutations.size * 0.04f).coerceAtMost(0.32f)
         val weaponBonus = if (equippedWeapons.isNotEmpty()) 0.14f * equippedWeapons.size else 0f
         speedMultiplier = 1f + mutBonus + weaponBonus
-        fightDurationSec = (0.32f / (1f + weaponBonus * 0.7f)).coerceAtLeast(0.18f)
-        spawnIntervalSec = (0.25f / (1f + mutBonus * 0.5f)).coerceAtLeast(0.14f)
+        fightDurationSec = (0.54f / (1f + weaponBonus * 0.5f)).coerceAtLeast(0.34f)
+        spawnIntervalSec = (0.24f / (1f + mutBonus * 0.5f)).coerceAtLeast(0.14f)
 
         val elites = mutableListOf<AlienSpecies>()
         if (ShopProduct.isSpeciesUnlocked(AlienSpecies.REAPER, ownedProductIds)) elites += AlienSpecies.REAPER
@@ -266,17 +271,24 @@ class FlowGameEngine(
             screenShakeSec = (screenShakeSec - dt).coerceAtLeast(0f)
         }
 
-        // Visuelle Kampf-Effekte & Treffer-Aufblitzen altern lassen
+        // Visuelle Kampf-Effekte, 3D-Todes-Animationen & Treffer-Aufblitzen altern lassen
         val fxIt = visualFx.iterator()
         while (fxIt.hasNext()) {
             val fx = fxIt.next()
             fx.ageSec += dt
             if (fx.ageSec >= fx.durationSec) fxIt.remove()
         }
+        val corpseIt = corpses.iterator()
+        while (corpseIt.hasNext()) {
+            val cp = corpseIt.next()
+            cp.ageSec += dt
+            if (cp.ageSec >= cp.durationSec) corpseIt.remove()
+        }
         for (x in 0 until gridWidth) {
             for (y in 0 until gridHeight) {
                 val c = cells[x][y]
                 if (c.hitFlashSec > 0f) c.hitFlashSec = (c.hitFlashSec - dt).coerceAtLeast(0f)
+                if (c.isFighting) c.fightAnimSec += dt
             }
         }
 
@@ -335,6 +347,7 @@ class FlowGameEngine(
 
         while (alienIt.hasNext()) {
             val alien = alienIt.next()
+            if (alien.hitFlashSec > 0f) alien.hitFlashSec = (alien.hitFlashSec - dt).coerceAtLeast(0f)
             when (alien.phase) {
                 RunningAlienPhase.RUNNING -> {
                     var step = moveSpeed * dt
@@ -350,6 +363,7 @@ class FlowGameEngine(
                             alien.facingY = dy / dist
                             alien.x = wx
                             alien.y = wy
+                            alien.walkDist += dist
                             step -= dist
                             alien.pathIdx++
                         } else {
@@ -357,21 +371,84 @@ class FlowGameEngine(
                             alien.facingY = dy / dist
                             alien.x += (dx / dist) * step
                             alien.y += (dy / dist) * step
+                            alien.walkDist += step
                             step = 0f
+                        }
+                    }
+
+                    // Abwehrfeuer beim Anmarsch: Ziel-Wache eröffnet Feuer, sobald Alien nahe ist!
+                    val distToTarget = hypot(
+                        (alien.targetPos.x + 0.5f - alien.x).toDouble(),
+                        (alien.targetPos.y + 0.5f - alien.y).toDouble()
+                    ).toFloat()
+                    if (!alien.approachShotFired && distToTarget <= 2.3f) {
+                        alien.approachShotFired = true
+                        val tCell = cells[alien.targetPos.x][alien.targetPos.y]
+                        if (tCell.kind == FlowTileKind.GUARD) {
+                            tCell.fightFacingLeft = alien.x < (tCell.pos.x + 0.5f)
+                            val fxKind = if (tCell.guardType == FlowGuardType.PYRO) EffectKind.FLAME else EffectKind.LASER
+                            visualFx += FlowVisualFx(
+                                fromX = tCell.pos.x + 0.5f,
+                                fromY = tCell.pos.y + 0.5f,
+                                toX = alien.x,
+                                toY = alien.y,
+                                kind = fxKind,
+                                colorHex = guardProjectileColor(tCell.guardType),
+                                durationSec = 0.24f
+                            )
+                            alien.hpRatio = (alien.hpRatio - 0.22f).coerceAtLeast(0.18f)
+                            alien.hitFlashSec = 0.11f
                         }
                     }
 
                     if (alien.pathIdx >= alien.path.size) {
                         alien.phase = RunningAlienPhase.FIGHTING
                         alien.fightTimerSec = 0f
+                        val tCell = cells[alien.targetPos.x][alien.targetPos.y]
+                        tCell.isFighting = true
+                        tCell.fightAnimSec = 0f
+                        tCell.fightFacingLeft = alien.x < (tCell.pos.x + 0.5f)
+                        tCell.hpRatio = 1f
+                        // Deterministische Entscheidung für gegenseitige Vernichtung:
+                        // Schwere Einheiten (Panzer, Pyro, Geschütz, Kommandant) oder Kreuzfeuer töten auch das angreifende Alien!
+                        alien.willDieInSkirmish = shouldGuardKillAlien(tCell)
                         emitSkirmishStartFx(alien)
                     }
                 }
 
                 RunningAlienPhase.FIGHTING -> {
                     alien.fightTimerSec += dt
+                    val progress = (alien.fightTimerSec / alien.fightDurationSec).coerceIn(0f, 1f)
                     val targetCell = cells[alien.targetPos.x][alien.targetPos.y]
-                    targetCell.hitFlashSec = 0.12f
+                    targetCell.isFighting = true
+                    targetCell.hpRatio = (1f - progress).coerceIn(0f, 1f)
+                    targetCell.hitFlashSec = if (progress in 0.15f..0.32f || progress >= 0.72f) 0.10f else targetCell.hitFlashSec
+
+                    // Sichtbarer HP-Verlust auch beim Alien durch echtes Gegenfeuer der Soldaten!
+                    val targetMinHp = if (alien.willDieInSkirmish) 0f else 0.34f
+                    alien.hpRatio = (0.78f - progress * (0.78f - targetMinHp)).coerceIn(targetMinHp, 1f)
+
+                    // Zweite Salve in der Mitte des Duells (Soldat schießt zurück, Alien schlägt/spuckt erneut!)
+                    if (!alien.secondVolleyFired && progress >= 0.48f) {
+                        alien.secondVolleyFired = true
+                        alien.hitFlashSec = 0.14f
+                        emitSkirmishStartFx(alien)
+                        // Kreuzfeuer eines benachbarten lebenden Soldaten (falls vorhanden)
+                        val helper = findAdjacentGuard(targetCell.pos)
+                        if (helper != null) {
+                            helper.fightFacingLeft = alien.x < (helper.pos.x + 0.5f)
+                            visualFx += FlowVisualFx(
+                                fromX = helper.pos.x + 0.5f,
+                                fromY = helper.pos.y + 0.5f,
+                                toX = alien.x,
+                                toY = alien.y,
+                                kind = if (helper.guardType == FlowGuardType.PYRO) EffectKind.FLAME else EffectKind.LASER,
+                                colorHex = guardProjectileColor(helper.guardType),
+                                durationSec = 0.24f
+                            )
+                        }
+                    }
+
                     if (alien.fightTimerSec >= alien.fightDurationSec) {
                         resolveGuardElimination(alien, targetCell)
                         alienIt.remove()
@@ -399,11 +476,82 @@ class FlowGameEngine(
             deadlockGraceSec += dt
             if (deadlockGraceSec >= 0.65f) {
                 outcome = FlowOutcome.DEADLOCK
+                triggerDeadlockGuardVolley()
                 recentEvents += FlowEventKind.DEADLOCK
             }
         } else {
             deadlockGraceSec = 0f
         }
+    }
+
+    private fun guardProjectileColor(type: FlowGuardType?): Long = when (type) {
+        FlowGuardType.PYRO -> 0xFFFF8822
+        FlowGuardType.TANK -> 0xFFFFCC33
+        FlowGuardType.COMMANDER -> 0xFFFF4DA6
+        FlowGuardType.TURRET -> 0xFFFF2A44
+        else -> 0xFF55E0FF
+    }
+
+    private fun findAdjacentGuard(pos: GridPos): FlowCellState? {
+        for (dir in Direction.entries) {
+            val np = pos.move(dir)
+            if (inBounds(np) && cells[np.x][np.y].kind == FlowTileKind.GUARD) {
+                return cells[np.x][np.y]
+            }
+        }
+        return null
+    }
+
+    private fun shouldGuardKillAlien(targetCell: FlowCellState): Boolean {
+        val gType = targetCell.guardType ?: return false
+        // Schwere Truppen (Panzer, Pyro, Auto-Geschütz, Kommandant) und jedes Kreuzfeuer
+        // vernichten das angreifende Alien im Nahkampf mit! Isolierte Marines bei Nacht/Hinterhalt fallen ohne Gegenverlust.
+        return when (gType) {
+            FlowGuardType.TANK, FlowGuardType.PYRO, FlowGuardType.TURRET, FlowGuardType.COMMANDER -> true
+            FlowGuardType.MARINE -> findAdjacentGuard(targetCell.pos) != null
+        }
+    }
+
+    /** Bei Blockade (Niederlage) feuern die überlebenden Soldaten eine Salve auf die feststeckenden Aliens! */
+    private fun triggerDeadlockGuardVolley() {
+        val shooters = mutableListOf<FlowCellState>()
+        for (y in gridHeight - 1 downTo 0) {
+            for (x in 0 until gridWidth) {
+                val c = cells[x][y]
+                if (c.kind == FlowTileKind.GUARD && c.exposed) shooters += c
+            }
+        }
+        if (shooters.isEmpty()) return
+        for (i in slots.indices) {
+            val slot = slots[i] ?: continue
+            val shooter = shooters[i % shooters.size]
+            val sx = shooter.pos.x + 0.5f
+            val sy = shooter.pos.y + 0.5f
+            val ax = slotCenterGridX(i)
+            val ay = gridHeight - 0.15f
+            shooter.isFighting = true
+            shooter.fightAnimSec = 0f
+            visualFx += FlowVisualFx(
+                fromX = sx,
+                fromY = sy,
+                toX = ax,
+                toY = ay,
+                kind = if (shooter.guardType == FlowGuardType.PYRO) EffectKind.FLAME else EffectKind.LASER,
+                colorHex = guardProjectileColor(shooter.guardType),
+                durationSec = 0.45f
+            )
+            corpses += FlowCorpse(
+                x = ax,
+                y = ay,
+                isAlien = true,
+                species = slot.species,
+                facingLeft = ax > sx,
+                durationSec = 1.6f
+            )
+            aliensKilled++
+        }
+        screenShakeSec = 0.22f
+        recentEvents += FlowEventKind.ALIEN_KILLED
     }
 
     private fun emitSkirmishStartFx(alien: RunningAlien) {
@@ -414,15 +562,15 @@ class FlowGameEngine(
             FlowGuardType.PYRO -> EffectKind.FLAME
             else -> EffectKind.LASER
         }
-        // Kurzes Gegenfeuer der Wache -> lebendiges Echtzeit-Gefecht!
+        // Echtes Gegenfeuer der Wache -> lebendiges gegenseitiges Gefecht!
         visualFx += FlowVisualFx(
             fromX = tx,
             fromY = ty,
             toX = alien.x,
             toY = alien.y,
             kind = guardLaserKind,
-            colorHex = if (guardLaserKind == EffectKind.FLAME) 0xFFFF8822 else 0xFFFF3B52,
-            durationSec = 0.22f
+            colorHex = guardProjectileColor(targetCell.guardType),
+            durationSec = 0.24f
         )
         val alienFxKind = when (alien.species) {
             AlienSpecies.SPITTER, AlienSpecies.BOMBER -> EffectKind.ACID
@@ -443,24 +591,84 @@ class FlowGameEngine(
 
     private fun resolveGuardElimination(alien: RunningAlien, targetCell: FlowCellState) {
         if (targetCell.kind == FlowTileKind.GUARD) {
+            val slainGuard = targetCell.guardType
+            val guardFacingLeft = targetCell.fightFacingLeft
             targetCell.kind = FlowTileKind.CREEP
             targetCell.guardType = null
             targetCell.reserved = false
             targetCell.exposed = false
+            targetCell.isFighting = false
+            targetCell.hpRatio = 0f
             remainingGuards = (remainingGuards - 1).coerceAtLeast(0)
+            guardsKilled++
             recentEvents += FlowEventKind.GUARD_KILLED
 
             val tx = targetCell.pos.x + 0.5f
             val ty = targetCell.pos.y + 0.5f
+
+            // 1. 3D-Todes-Animation des vernichteten Soldaten / Panzers / Geschützes!
+            if (slainGuard != null) {
+                corpses += FlowCorpse(
+                    x = tx,
+                    y = ty,
+                    isAlien = false,
+                    guardType = slainGuard,
+                    facingLeft = guardFacingLeft,
+                    durationSec = 1.45f
+                )
+            }
+
+            // 2. Gegenseitige Vernichtung: Wurde das Alien vom Gegenfeuer getötet, stirbt es sichtbar in 3D!
+            if (alien.willDieInSkirmish) {
+                aliensKilled++
+                recentEvents += FlowEventKind.ALIEN_KILLED
+                corpses += FlowCorpse(
+                    x = alien.x,
+                    y = alien.y,
+                    isAlien = true,
+                    species = alien.species,
+                    facingLeft = alien.facingX < -0.05f,
+                    survivedProwl = false,
+                    durationSec = 1.45f
+                )
+                visualFx += FlowVisualFx(
+                    fromX = tx,
+                    fromY = ty,
+                    toX = alien.x,
+                    toY = alien.y,
+                    kind = EffectKind.ACID,
+                    colorHex = alien.species.accentColorHex,
+                    durationSec = 0.36f
+                )
+            } else {
+                // Sauberer Hinterhalt: Siegreiches Alien überlebt und verschwindet im Schatten!
+                corpses += FlowCorpse(
+                    x = alien.x,
+                    y = alien.y,
+                    isAlien = true,
+                    species = alien.species,
+                    facingLeft = alien.facingX < -0.05f,
+                    survivedProwl = true,
+                    durationSec = 0.52f
+                )
+            }
+
             visualFx += FlowVisualFx(
                 fromX = tx,
                 fromY = ty,
                 toX = tx,
                 toY = ty,
-                kind = if (alien.species == AlienSpecies.BOMBER) EffectKind.EXPLOSION else EffectKind.CLAW,
-                colorHex = alien.species.accentColorHex,
-                durationSec = 0.34f
+                kind = if (alien.species == AlienSpecies.BOMBER || slainGuard == FlowGuardType.TANK) {
+                    EffectKind.EXPLOSION
+                } else {
+                    EffectKind.CLAW
+                },
+                colorHex = if (slainGuard == FlowGuardType.TANK) 0xFFFF9933 else alien.species.accentColorHex,
+                durationSec = 0.38f
             )
+            if (slainGuard == FlowGuardType.TANK) {
+                screenShakeSec = maxOf(screenShakeSec, 0.14f)
+            }
 
             // Angrenzende Säurefässer sprengen direkt danebenliegende Schotts/Barrieren frei!
             detonateAdjacentBarrels(targetCell.pos)

@@ -1,0 +1,376 @@
+{
+  "models": {
+    "alien_stalker": {
+      "resource": "image-to-3d",
+      "task_id": "01a247d8-f534-77d0-9b50-c7e4c7b65bba",
+      "ref": "alien_stalker.jpg",
+      "pose_mode": "a-pose",
+      "status": "SUCCEEDED",
+      "created_at": "2026-12-05T21:15:36",
+      "consumed_credits": 30,
+      "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\alien_stalker\\model.glb",
+      "thumbnail": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\alien_stalker\\thumbnail.png"
+    },
+    "alien_spitter": {
+      "resource": "image-to-3d",
+      "task_id": "01a247d9-108e-7787-972a-40920ef132a1",
+      "ref": "alien_spitter.jpg",
+      "pose_mode": "a-pose",
+      "status": "SUCCEEDED",
+      "created_at": "2026-12-05T21:15:42",
+      "consumed_credits": 30,
+      "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\alien_spitter\\model.glb",
+      "thumbnail": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\alien_spitter\\thumbnail.png"
+    },
+    "alien_brute": {
+      "resource": "image-to-3d",
+      "task_id": "01a247d9-2958-71af-bc58-2e478d88512a",
+      "ref": "alien_brute.jpg",
+      "pose_mode": "a-pose",
+      "status": "SUCCEEDED",
+      "created_at": "2026-12-05T21:15:48",
+      "consumed_credits": 30,
+      "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\alien_brute\\model.glb",
+      "thumbnail": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\alien_brute\\thumbnail.png"
+    },
+    "alien_weaver": {
+      "resource": "image-to-3d",
+      "task_id": "01a247d9-4018-77d9-b789-028301bd0c53",
+      "ref": "alien_weaver.jpg",
+      "pose_mode": "auto",
+      "status": "SUCCEEDED",
+      "created_at": "2026-12-05T21:15:56",
+      "consumed_credits": 30,
+      "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\alien_weaver\\model.glb",
+      "thumbnail": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\alien_weaver\\thumbnail.png"
+    },
+    "alien_psion": {
+      "resource": "image-to-3d",
+      "task_id": "01a247db-0b34-7575-bacb-f0461ab1d09e",
+      "ref": "alien_psion.jpg",
+      "pose_mode": "auto",
+      "status": "SUCCEEDED",
+      "created_at": "2026-12-05T21:17:52",
+      "consumed_credits": 30,
+      "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\alien_psion\\model.glb",
+      "thumbnail": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\alien_psion\\thumbnail.png"
+    },
+    "alien_reaper": {
+      "resource": "image-to-3d",
+      "task_id": "01a247db-2281-7143-9f9a-09730fe227b2",
+      "ref": "alien_reaper.jpg",
+      "pose_mode": "a-pose",
+      "status": "SUCCEEDED",
+      "created_at": "2026-12-05T21:17:58",
+      "consumed_credits": 30,
+      "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\alien_reaper\\model.glb",
+      "thumbnail": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\alien_reaper\\thumbnail.png"
+    },
+    "alien_bomber": {
+      "resource": "image-to-3d",
+      "task_id": "01a247db-3a16-772a-945a-9b75ad3f4ba7",
+      "ref": "alien_bomber.jpg",
+      "pose_mode": "a-pose",
+      "status": "SUCCEEDED",
+      "created_at": "2026-12-05T21:18:05",
+      "consumed_credits": 30,
+      "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\alien_bomber\\model.glb",
+      "thumbnail": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\alien_bomber\\thumbnail.png"
+    },
+    "human_marine": {
+      "resource": "image-to-3d",
+      "task_id": "01a247db-546a-7786-b3b3-01ed515041d4",
+      "ref": "human_marine.jpg",
+      "pose_mode": "auto",
+      "status": "SUCCEEDED",
+      "created_at": "2026-12-05T21:18:16",
+      "consumed_credits": 30,
+      "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\human_marine\\model.glb",
+      "thumbnail": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\human_marine\\thumbnail.png"
+    },
+    "human_pyro": {
+      "resource": "image-to-3d",
+      "task_id": "01a247dd-1899-70a9-9275-becd808db263",
+      "ref": "human_pyro.jpg",
+      "pose_mode": "auto",
+      "status": "SUCCEEDED",
+      "created_at": "2026-12-05T21:20:09",
+      "consumed_credits": 30,
+      "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\human_pyro\\model.glb",
+      "thumbnail": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\human_pyro\\thumbnail.png"
+    },
+    "human_commander": {
+      "resource": "image-to-3d",
+      "task_id": "01a247dd-37cc-740c-b84d-827621bc28a6",
+      "ref": "human_commander.jpg",
+      "pose_mode": "auto",
+      "status": "SUCCEEDED",
+      "created_at": "2026-12-05T21:20:15",
+      "consumed_credits": 30,
+      "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\human_commander\\model.glb",
+      "thumbnail": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\human_commander\\thumbnail.png"
+    },
+    "human_tank": {
+      "resource": "image-to-3d",
+      "task_id": "01a247dd-5069-71f4-9e89-f85393f9e803",
+      "ref": "human_tank.jpg",
+      "pose_mode": "auto",
+      "status": "SUCCEEDED",
+      "created_at": "2026-12-05T21:20:21",
+      "consumed_credits": 30,
+      "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\human_tank\\model.glb",
+      "thumbnail": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\human_tank\\thumbnail.png"
+    },
+    "human_turret": {
+      "resource": "image-to-3d",
+      "task_id": "01a247dd-6790-7407-be2a-8fbbd0210798",
+      "ref": "human_turret.jpg",
+      "pose_mode": "auto",
+      "status": "SUCCEEDED",
+      "created_at": "2026-12-05T21:20:27",
+      "consumed_credits": 30,
+      "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\human_turret\\model.glb",
+      "thumbnail": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\human_turret\\thumbnail.png"
+    },
+    "prop_wall": {
+      "resource": "image-to-3d",
+      "task_id": "01a247df-c809-7094-bb22-4eacc82877f6",
+      "ref": "prop_wall.jpg",
+      "pose_mode": "auto",
+      "status": "SUCCEEDED",
+      "created_at": "2026-12-05T21:23:03",
+      "consumed_credits": 30,
+      "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\prop_wall\\model.glb",
+      "thumbnail": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\prop_wall\\thumbnail.png"
+    },
+    "prop_floor": {
+      "resource": "image-to-3d",
+      "task_id": "01a247df-de77-747d-b7f4-796cf955d5ac",
+      "ref": "prop_floor.jpg",
+      "pose_mode": "auto",
+      "status": "SUCCEEDED",
+      "created_at": "2026-12-05T21:23:09",
+      "consumed_credits": 30,
+      "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\prop_floor\\model.glb",
+      "thumbnail": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\prop_floor\\thumbnail.png"
+    },
+    "prop_barrel": {
+      "resource": "image-to-3d",
+      "task_id": "01a247df-f583-7225-ba9f-3cd4a23477fe",
+      "ref": "prop_barrel.jpg",
+      "pose_mode": "auto",
+      "status": "SUCCEEDED",
+      "created_at": "2026-12-05T21:23:15",
+      "consumed_credits": 30,
+      "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\prop_barrel\\model.glb",
+      "thumbnail": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\prop_barrel\\thumbnail.png"
+    },
+    "prop_barrier": {
+      "resource": "image-to-3d",
+      "task_id": "01a247e0-0cec-71cf-867c-50fff424853e",
+      "ref": "prop_barrier.jpg",
+      "pose_mode": "auto",
+      "status": "SUCCEEDED",
+      "created_at": "2026-12-05T21:23:21",
+      "consumed_credits": 30,
+      "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\prop_barrier\\model.glb",
+      "thumbnail": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\models\\prop_barrier\\thumbnail.png"
+    }
+  },
+  "rigs": {
+    "alien_stalker": {
+      "resource": "rigging",
+      "task_id": "01a247e8-74e9-7100-99c0-8f94bd8b9872",
+      "parent_task_id": "01a247d8-f534-77d0-9b50-c7e4c7b65bba",
+      "faces": 42000,
+      "status": "SUCCEEDED",
+      "consumed_credits": 5,
+      "files": {
+        "rig": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\rigs\\alien_stalker\\rigged_character.glb",
+        "walk": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\rigs\\alien_stalker\\alien_stalker_walk.glb",
+        "run": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\rigs\\alien_stalker\\alien_stalker_run.glb"
+      },
+      "avail_keys": [
+        "result.rigged_character_fbx_url",
+        "result.rigged_character_glb_url",
+        "result.basic_animations.walking_glb_url",
+        "result.basic_animations.walking_fbx_url",
+        "result.basic_animations.walking_armature_glb_url",
+        "result.basic_animations.running_glb_url",
+        "result.basic_animations.running_fbx_url",
+        "result.basic_animations.running_armature_glb_url"
+      ]
+    },
+    "alien_spitter": {
+      "resource": "rigging",
+      "task_id": "01a247e8-9767-732a-a59b-450065a22d57",
+      "parent_task_id": "01a247d9-108e-7787-972a-40920ef132a1",
+      "faces": 42000,
+      "status": "SUCCEEDED",
+      "consumed_credits": 5,
+      "files": {
+        "rig": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\rigs\\alien_spitter\\rigged_character.glb",
+        "walk": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\rigs\\alien_spitter\\alien_spitter_walk.glb",
+        "run": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\rigs\\alien_spitter\\alien_spitter_run.glb"
+      },
+      "avail_keys": [
+        "result.rigged_character_fbx_url",
+        "result.rigged_character_glb_url",
+        "result.basic_animations.walking_glb_url",
+        "result.basic_animations.walking_fbx_url",
+        "result.basic_animations.walking_armature_glb_url",
+        "result.basic_animations.running_glb_url",
+        "result.basic_animations.running_fbx_url",
+        "result.basic_animations.running_armature_glb_url"
+      ]
+    },
+    "alien_brute": {
+      "resource": "rigging",
+      "task_id": "01a247e8-ba2c-73f6-ae2a-60741c9c8da0",
+      "parent_task_id": "01a247d9-2958-71af-bc58-2e478d88512a",
+      "faces": 42000,
+      "status": "SUCCEEDED",
+      "consumed_credits": 5,
+      "files": {
+        "rig": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\rigs\\alien_brute\\rigged_character.glb",
+        "walk": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\rigs\\alien_brute\\alien_brute_walk.glb",
+        "run": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\rigs\\alien_brute\\alien_brute_run.glb"
+      },
+      "avail_keys": [
+        "result.rigged_character_fbx_url",
+        "result.rigged_character_glb_url",
+        "result.basic_animations.walking_glb_url",
+        "result.basic_animations.walking_fbx_url",
+        "result.basic_animations.walking_armature_glb_url",
+        "result.basic_animations.running_glb_url",
+        "result.basic_animations.running_fbx_url",
+        "result.basic_animations.running_armature_glb_url"
+      ]
+    },
+    "human_marine": {
+      "resource": "rigging",
+      "task_id": "01a247e8-e6e6-718d-b6d6-1e41a516ae7e",
+      "parent_task_id": "01a247db-546a-7786-b3b3-01ed515041d4",
+      "faces": 42000,
+      "status": "SUCCEEDED",
+      "consumed_credits": 5,
+      "files": {
+        "rig": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\rigs\\human_marine\\rigged_character.glb",
+        "walk": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\rigs\\human_marine\\human_marine_walk.glb",
+        "run": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\rigs\\human_marine\\human_marine_run.glb"
+      },
+      "avail_keys": [
+        "result.rigged_character_fbx_url",
+        "result.rigged_character_glb_url",
+        "result.basic_animations.walking_glb_url",
+        "result.basic_animations.walking_fbx_url",
+        "result.basic_animations.walking_armature_glb_url",
+        "result.basic_animations.running_glb_url",
+        "result.basic_animations.running_fbx_url",
+        "result.basic_animations.running_armature_glb_url"
+      ]
+    },
+    "human_pyro": {
+      "resource": "rigging",
+      "task_id": "01a247e9-0ac5-720d-b678-4e8e504cfc92",
+      "parent_task_id": "01a247dd-1899-70a9-9275-becd808db263",
+      "faces": 42000,
+      "status": "SUCCEEDED",
+      "consumed_credits": 5,
+      "files": {
+        "rig": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\rigs\\human_pyro\\rigged_character.glb",
+        "walk": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\rigs\\human_pyro\\human_pyro_walk.glb",
+        "run": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\rigs\\human_pyro\\human_pyro_run.glb"
+      },
+      "avail_keys": [
+        "result.rigged_character_fbx_url",
+        "result.rigged_character_glb_url",
+        "result.basic_animations.walking_glb_url",
+        "result.basic_animations.walking_fbx_url",
+        "result.basic_animations.walking_armature_glb_url",
+        "result.basic_animations.running_glb_url",
+        "result.basic_animations.running_fbx_url",
+        "result.basic_animations.running_armature_glb_url"
+      ]
+    },
+    "human_commander": {
+      "resource": "rigging",
+      "task_id": "01a247e9-3a71-7284-ae22-ad282a2a37bd",
+      "parent_task_id": "01a247dd-37cc-740c-b84d-827621bc28a6",
+      "faces": 42000,
+      "status": "SUCCEEDED",
+      "consumed_credits": 5,
+      "files": {
+        "rig": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\rigs\\human_commander\\rigged_character.glb",
+        "walk": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\rigs\\human_commander\\human_commander_walk.glb",
+        "run": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\rigs\\human_commander\\human_commander_run.glb"
+      },
+      "avail_keys": [
+        "result.rigged_character_fbx_url",
+        "result.rigged_character_glb_url",
+        "result.basic_animations.walking_glb_url",
+        "result.basic_animations.walking_fbx_url",
+        "result.basic_animations.walking_armature_glb_url",
+        "result.basic_animations.running_glb_url",
+        "result.basic_animations.running_fbx_url",
+        "result.basic_animations.running_armature_glb_url"
+      ]
+    }
+  },
+  "anims": {
+    "alien_stalker": {
+      "resource": "animate",
+      "task_id": "01a247ea-1a9b-765f-a3d8-5337b6ba12c2",
+      "parent_task_id": "01a247e8-74e9-7100-99c0-8f94bd8b9872",
+      "action_ids": "92,183",
+      "status": "SUCCEEDED",
+      "consumed_credits": 6,
+      "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\anims\\alien_stalker\\alien_stalker_actions.glb"
+    },
+    "alien_spitter": {
+      "resource": "animate",
+      "task_id": "01a247ea-21e5-7118-9479-7ab65d6851c2",
+      "parent_task_id": "01a247e8-9767-732a-a59b-450065a22d57",
+      "action_ids": "4,184",
+      "status": "SUCCEEDED",
+      "consumed_credits": 6,
+      "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\anims\\alien_spitter\\alien_spitter_actions.glb"
+    },
+    "alien_brute": {
+      "resource": "animate",
+      "task_id": "01a247ea-28a2-70f2-9643-8765740d74f3",
+      "parent_task_id": "01a247e8-ba2c-73f6-ae2a-60741c9c8da0",
+      "action_ids": "214,187",
+      "status": "SUCCEEDED",
+      "consumed_credits": 6,
+      "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\anims\\alien_brute\\alien_brute_actions.glb"
+    },
+    "human_marine": {
+      "resource": "animate",
+      "task_id": "01a247ea-2f84-755c-ab03-63f94f834652",
+      "parent_task_id": "01a247e8-e6e6-718d-b6d6-1e41a516ae7e",
+      "action_ids": "690,183",
+      "status": "SUCCEEDED",
+      "consumed_credits": 6,
+      "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\anims\\human_marine\\human_marine_actions.glb"
+    },
+    "human_pyro": {
+      "resource": "animate",
+      "task_id": "01a247ea-3688-7410-8b5a-32dc8afe45ab",
+      "parent_task_id": "01a247e9-0ac5-720d-b678-4e8e504cfc92",
+      "action_ids": "690,184",
+      "status": "SUCCEEDED",
+      "consumed_credits": 6,
+      "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\anims\\human_pyro\\human_pyro_actions.glb"
+    },
+    "human_commander": {
+      "resource": "animate",
+      "task_id": "01a247ea-3d41-724f-acf0-0d61a06ba19b",
+      "parent_task_id": "01a247e9-3a71-7284-ae22-ad282a2a37bd",
+      "action_ids": "690,185",
+      "status": "SUCCEEDED",
+      "consumed_credits": 6,
+      "glb": "C:\\Users\\frank.rueckert\\Documents\\GitHub\\Breed\\3d_assets\\anims\\human_commander\\human_commander_actions.glb"
+    }
+  }
+}
