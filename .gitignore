@@ -11,3 +11,10 @@ secrets/
 *.aab
 *.apk
 *.log
+
+# Official trailer large media & temp build outputs
+video/*.mp4
+video/audio/
+video/preview_frames/
+video/__pycache__/
+
