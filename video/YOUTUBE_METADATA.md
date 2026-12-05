@@ -3,6 +3,10 @@
 **Google Play Store Link:**  
 `https://play.google.com/store/apps/details?id=com.reeware.android.breed`
 
+**Live YouTube Trailer Links:**  
+- **DE (`de-DE`):** https://youtu.be/Iim7yU5DG9Y  
+- **EN (`en-US`):** https://youtu.be/RfGwS00DNRw
+
 **Trailer Spezifikationen:**
 - Auflösung: `1920×1080` (Full HD 1080p, 2.39:1 Anamorphic Cinema Letterbox in Filmszenen)
 - Bildrate: `30 fps` · Codec: `H.264 High (yuv420p)` · Audio: `AAC-LC 48 kHz Stereo (192 kbps)`
