@@ -1,5 +1,4 @@
-Atmosphäre- & UI-Update v1.1.1:
-• Neue düstere, turbulente 3D-Saturn-Planeten & Begleitmond (4K PBR), die sich mit 60 FPS drehen und wabernde Stürme zeigen – im Splash, auf der Karte & vor Bullaugen
-• Nahtlose, räumliche 2.5D-Korridorwände ohne Kachel-Ränder, mit Südfassade, Licht-Fasen & Bodenschatten
-• Neue Sci-Fi-Weltraum-Schriftarten (Orbitron & Chakra Petch)
-• Alle Abkürzungen ausgeschrieben (Mutation, Mutagen, volle Alien-Namen & Werte)
+Update v1.1.2:
+• Vereinheitlichtes App- & Launcher-Symbol (inkl. Adaptive Icon & Rund-Icon), identisch zum Google-Play-Store-Symbol
+• Düstere, rotierende 3D-Saturn-Planeten, nahtlose 2.5D-Korridorwände & Sci-Fi-Typografie
+• Echtzeit-Hive-Flow über 8 Kampagnen-Zimmer (Deutsch & Englisch)

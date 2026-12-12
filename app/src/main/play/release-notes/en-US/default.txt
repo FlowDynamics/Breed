@@ -1,5 +1,4 @@
-Atmosphere & UI Update v1.1.1:
-• Eerie, turbulent 3D Saturn-like ringed planets & haunted companion moon (4K PBR) slowly rotating at 60 FPS with shifting storm vortices across splash, ship map & room viewports
-• Seamless, spatial 2.5D corridor walls with beveled rims, vertical front bulkheads & soft floor drop shadows
-• Authentic sci-fi space typography (Orbitron & Chakra Petch)
-• Full, unabbreviated UI labels (Mutation, Mutagen, full alien names & stats)
+Update v1.1.2:
+• Unified launcher & app icon (including Android Adaptive Icon & round icon) matching the Google Play Store icon
+• Eerie rotating 3D Saturn planets, seamless 2.5D corridor walls & sci-fi typography
+• Real-time Hive Flow across 8 campaign rooms (English & German)
